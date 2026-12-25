@@ -5,6 +5,7 @@ import { Button, Card, InputNumber, Space, Table, Tag, Tooltip, Typography, mess
 import { useMemo, useState } from 'react';
 
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { adminTableFixedActionsColumn } from '@/components/admin/admin-table';
 import { CommercePageHeader } from '@/components/commerce/commerce-page-header';
 import { CommerceSettingsForm } from '@/components/commerce/commerce-settings-form';
@@ -161,11 +162,23 @@ export function ShippingMethodsClient({
         <Table
           rowKey="id"
           pagination={false}
-          scroll={{ x: 1180 }}
+          scroll={{ x: 1260 }}
           dataSource={sortedMethods}
           columns={[
             buildAdminListRowIndexColumn(1, sortedMethods.length || 1),
-            { title: '名称', dataIndex: 'name', width: 160 },
+            {
+              title: '名称',
+              dataIndex: 'name',
+              width: 240,
+              render: (_: unknown, row: AdminShippingMethodListItem) => (
+                <AdminMultilingualName
+                  translations={row.nameTranslations}
+                  defaultLocale={defaultLocale}
+                  fallback={row.name || '—'}
+                  compact
+                />
+              ),
+            },
             { title: '编码', dataIndex: 'code', width: 140 },
             { title: '时效', dataIndex: 'etaLabel', width: 120 },
             {

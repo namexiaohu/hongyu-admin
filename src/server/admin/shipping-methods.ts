@@ -7,6 +7,7 @@ import {
   type AdminShippingMethodListItem,
   type AdminShippingMethodTranslation,
 } from '@/lib/shipping-method-content';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import type { ShippingMethodConfig } from '@/lib/commerce-config';
 import { db } from '@/server/db';
@@ -104,6 +105,7 @@ function toListItem(
     primaryLocale: primary.locale,
     localeCount: translations.length,
     locales: translations.map((item) => item.locale).sort(),
+    nameTranslations: toNamedTranslations(translations, (item) => item.name),
     createdAt: method.createdAt.toISOString(),
     updatedAt: method.updatedAt.toISOString(),
   };

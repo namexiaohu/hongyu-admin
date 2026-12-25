@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
 import { academyStatuses, type AcademyStatus } from '@/lib/academy-content-shared';
+import type { NamedTranslation } from '@/lib/multilingual-name';
 
 export type AdminAcademyQuestionBankListItem = {
   id: string;
   title: string;
+  titleTranslations: NamedTranslation[];
   status: AcademyStatus;
   questionCount: number;
   totalScore: number;

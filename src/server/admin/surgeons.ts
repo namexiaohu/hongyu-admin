@@ -14,6 +14,7 @@ import {
   normalizeSurgeonMetrics,
   resolveSurgeonDisplayName,
 } from '@/lib/surgeon-content';
+import { toNamedTranslations, type NamedTranslation } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { normalizeSlug } from '@/lib/slug';
 import { db } from '@/server/db';
@@ -28,6 +29,7 @@ function mapListItem(
   row: typeof surgeons.$inferSelect,
   name: string,
   localeCount: number,
+  nameTranslations: NamedTranslation[],
 ): AdminSurgeonListItem {
   return {
     id: row.id,
@@ -39,6 +41,7 @@ function mapListItem(
     sortOrder: row.sortOrder,
     name,
     localeCount,
+    nameTranslations,
     updatedAt: toIso(row.updatedAt),
   };
 }
@@ -70,7 +73,12 @@ function mapDetail(
 ): AdminSurgeonDetail {
   const display = pickTranslationForDisplay(translations, defaultLocale);
   return {
-    ...mapListItem(row, resolveSurgeonDisplayName(display, row.slug), translations.length),
+    ...mapListItem(
+      row,
+      resolveSurgeonDisplayName(display, row.slug),
+      translations.length,
+      toNamedTranslations(translations, (t) => t.name),
+    ),
     translations: translations.map(mapTranslation),
   };
 }
@@ -94,7 +102,12 @@ export async function getAdminSurgeonList() {
   const items = rows.map((row) => {
     const rowT = byId.get(row.id) ?? [];
     const display = pickTranslationForDisplay(rowT, defaultLocale);
-    return mapListItem(row, resolveSurgeonDisplayName(display, row.slug), rowT.length);
+    return mapListItem(
+      row,
+      resolveSurgeonDisplayName(display, row.slug),
+      rowT.length,
+      toNamedTranslations(rowT, (t) => t.name),
+    );
   });
 
   return { items, total: items.length };

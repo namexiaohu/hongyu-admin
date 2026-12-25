@@ -18,6 +18,8 @@ export type AdminSurgeonListItem = {
   sortOrder: number;
   name: string;
   localeCount: number;
+  /** 全部语言姓名，供后台列表展示主名称 + 副语言 */
+  nameTranslations?: Array<{ locale: string; name: string }>;
   updatedAt: string;
 };
 

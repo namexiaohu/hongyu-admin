@@ -14,11 +14,13 @@ export function AdminEditorialClient({
   initialList,
   initialQuery,
   activeLanguages,
+  defaultLocale,
 }: {
   initialDashboard: AdminEditorialDashboard;
   initialList: BoardContentListState;
   initialQuery: AdminListQuery;
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
 }) {
   return (
     <BoardContentListClient
@@ -30,6 +32,7 @@ export function AdminEditorialClient({
       initialList={initialList}
       initialQuery={initialQuery}
       activeLanguages={activeLanguages}
+      defaultLocale={defaultLocale}
       renderEditorModal={(props) => (
         <ContentEditorModal
           open={props.open}

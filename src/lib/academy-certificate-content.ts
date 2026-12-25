@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 import {
   academySharedFieldsSchema,
   academyStatuses,
@@ -38,6 +40,7 @@ export type AdminAcademyCertificateListItem = {
   teacherCount: number;
   studentCount: number;
   title: string;
+  titleTranslations: NamedTranslation[];
   localeCount: number;
   courseCount: number;
   examCount: number;

@@ -20,6 +20,7 @@ import {
   resolveCenterDisplayName,
 } from '@/lib/partner-center-content';
 import type { ProductGalleryImage } from '@/lib/product-content';
+import { toNamedTranslations, type NamedTranslation } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { normalizeSlug } from '@/lib/slug';
 import { resolveCoverFieldsForWrite } from '@/server/admin/cover-images';
@@ -57,6 +58,7 @@ function mapListItem(
   row: typeof partnerCenters.$inferSelect,
   name: string,
   localeCount: number,
+  nameTranslations: NamedTranslation[],
 ): AdminPartnerCenterListItem {
   const { background: bg, cover } = resolveAdminRowMediaPreviews(row, resolveOssAssetUrl);
 
@@ -83,6 +85,7 @@ function mapListItem(
     sortOrder: row.sortOrder,
     name,
     localeCount,
+    nameTranslations,
     updatedAt: toIso(row.updatedAt),
   };
 }
@@ -137,7 +140,12 @@ async function mapDetail(
 ): Promise<AdminPartnerCenterDetail> {
   const display = pickTranslationForDisplay(translations, defaultLocale);
   return {
-    ...mapListItem(row, resolveCenterDisplayName(display, row.slug), translations.length),
+    ...mapListItem(
+      row,
+      resolveCenterDisplayName(display, row.slug),
+      translations.length,
+      toNamedTranslations(translations, (t) => t.name),
+    ),
     translations: translations.map(mapTranslation),
     surgeonIds: await loadSurgeonIds(row.id),
   };
@@ -162,7 +170,12 @@ export async function getAdminPartnerCenterList() {
   const items = rows.map((row) => {
     const rowT = byId.get(row.id) ?? [];
     const display = pickTranslationForDisplay(rowT, defaultLocale);
-    return mapListItem(row, resolveCenterDisplayName(display, row.slug), rowT.length);
+    return mapListItem(
+      row,
+      resolveCenterDisplayName(display, row.slug),
+      rowT.length,
+      toNamedTranslations(rowT, (t) => t.name),
+    );
   });
 
   return { items, total: items.length };

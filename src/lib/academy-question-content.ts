@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 export const academyQuestionTypeValues = [
   'single_choice',
   'multiple_choice',
@@ -192,6 +194,7 @@ export type AdminAcademyQuestionListItem = {
   questionType: AcademyQuestionType;
   score: number;
   summary: string;
+  summaryTranslations: NamedTranslation[];
   localeCount: number;
   updatedAt: string;
 };

@@ -13,8 +13,10 @@ import {
   adminTableScroll,
 } from '@/components/admin/admin-table';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { formatAdminDate } from '@/lib/admin-display';
 import { buildAdminListRowIndexColumn } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import {
   type AcademyStatus,
   academyStatusColors,
@@ -42,6 +44,7 @@ function toListItem(detail: AdminAcademyQuestionBankDetail): AdminAcademyQuestio
 }
 
 export function QuestionBankListClient({ initialList, activeLanguages }: Props) {
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const [items, setItems] = useState(initialList.items);
   const [keyword, setKeyword] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -104,7 +107,20 @@ export function QuestionBankListClient({ initialList, activeLanguages }: Props) 
 
   const columns = [
     buildAdminListRowIndexColumn(1, filtered.length || 1),
-    { title: '标题', dataIndex: 'title', ellipsis: true, onHeaderCell: adminTableNowrapHeader },
+    {
+      title: '标题',
+      dataIndex: 'title',
+      width: 300,
+      onHeaderCell: adminTableNowrapHeader,
+      render: (_: unknown, row: AdminAcademyQuestionBankListItem) => (
+        <AdminMultilingualName
+          translations={row.titleTranslations}
+          defaultLocale={defaultLocale}
+          fallback={row.title || '—'}
+          compact
+        />
+      ),
+    },
     {
       title: '状态',
       dataIndex: 'status',
@@ -206,7 +222,7 @@ export function QuestionBankListClient({ initialList, activeLanguages }: Props) 
             rowKey="id"
             columns={columns}
             dataSource={filtered}
-            scroll={adminTableScroll(960)}
+            scroll={adminTableScroll(1060)}
             pagination={false}
           />
         </Space>

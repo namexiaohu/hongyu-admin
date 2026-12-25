@@ -72,6 +72,8 @@ export type AdminEditorialContentListItem = {
   bodyLinkUrl: string;
   status: EditorialEntryStatus;
   title: string;
+  /** 全部语言标题，供后台列表展示多语言名称（默认语言 + 副语言） */
+  titleTranslations?: Array<{ locale: string; name: string }>;
   slug: string;
   summary: string | null;
   primaryLocale: string;

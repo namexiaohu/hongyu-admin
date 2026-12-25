@@ -7,15 +7,17 @@ import { resolveEnabledBoardKey } from '@/lib/editorial-content';
 import { getAdminEditorialContentListPaginated } from '@/server/admin/editorial-content';
 import { getAdminEditorialDashboard } from '@/server/admin/editorial';
 import { getActiveAdminSiteLanguages } from '@/server/admin/languages';
+import { getDefaultSiteLanguageCode } from '@/server/admin/site-locale';
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 async function FaqPageContent({ searchParams }: PageProps) {
-  const [dashboard, activeLanguages, params] = await Promise.all([
+  const [dashboard, activeLanguages, defaultLocale, params] = await Promise.all([
     getAdminEditorialDashboard(),
     getActiveAdminSiteLanguages(),
+    getDefaultSiteLanguageCode(),
     searchParams,
   ]);
 
@@ -37,6 +39,7 @@ async function FaqPageContent({ searchParams }: PageProps) {
       initialList={initialList}
       initialQuery={{ ...initialQuery, board: boardKey || defaultBoard }}
       activeLanguages={activeLanguages}
+      defaultLocale={defaultLocale}
     />
   );
 }

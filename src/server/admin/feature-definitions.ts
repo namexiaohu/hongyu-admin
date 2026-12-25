@@ -17,6 +17,7 @@ import {
   isUnitRequiredForValueType,
   normalizeFeatureKeyForSave,
 } from '@/lib/feature-definition-content';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { db } from '@/server/db';
 import { featureDefinitionTranslations, featureDefinitions, productFeatureAssignments } from '@/server/db/schema';
@@ -183,6 +184,7 @@ function toListItem(
     primaryLocale: primary.locale,
     localeCount: translations.length,
     locales: translations.map((item) => item.locale).sort(),
+    nameTranslations: toNamedTranslations(translations, (item) => item.name),
     createdAt: definition.createdAt.toISOString(),
     updatedAt: definition.updatedAt.toISOString(),
   };

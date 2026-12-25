@@ -1,3 +1,5 @@
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 export const featureSpecCategories = ['general', 'electrical', 'mechanical', 'performance', 'environmental'] as const;
 export type FeatureSpecCategory = (typeof featureSpecCategories)[number];
 
@@ -49,6 +51,7 @@ export type AdminFeatureDefinitionListItem = {
   primaryLocale: string;
   localeCount: number;
   locales: string[];
+  nameTranslations: NamedTranslation[];
   createdAt: string;
   updatedAt: string;
 };

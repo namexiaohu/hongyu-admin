@@ -24,6 +24,7 @@ import {
 } from '@/lib/hero-cover-display';
 import { resolveOssAssetUrl, toOssStorageKey } from '@/lib/oss-asset-url';
 import type { ProductGalleryImage } from '@/lib/product-content';
+import { toNamedTranslations, type NamedTranslation } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { normalizeSlug } from '@/lib/slug';
 import {
@@ -60,6 +61,7 @@ function mapListItem(
   row: typeof brandNarratives.$inferSelect,
   title: string,
   localeCount: number,
+  nameTranslations: NamedTranslation[],
 ): AdminBrandNarrativeListItem {
   const { background: bg, cover } = resolveAdminRowMediaPreviews(row, resolveOssAssetUrl);
 
@@ -83,6 +85,7 @@ function mapListItem(
     heroCopyStyle: (row.heroCopyStyle as import('@/lib/hero-copy-style').HeroCopyStyle | null) ?? null,
     title,
     localeCount,
+    nameTranslations,
     publishedAt: row.publishedAt ? toIso(row.publishedAt) : null,
     updatedAt: toIso(row.updatedAt),
   };
@@ -121,7 +124,12 @@ async function mapDetail(
   const display = pickTranslationForDisplay(translations, defaultLocale);
   const blocks = await getBlocksForNarrative(row.id);
   return {
-    ...mapListItem(row, resolveBrandNarrativeDisplayTitle(display, row.slug), translations.length),
+    ...mapListItem(
+      row,
+      resolveBrandNarrativeDisplayTitle(display, row.slug),
+      translations.length,
+      toNamedTranslations(translations, (t) => t.title),
+    ),
     blocks: mapBlocksCoverForAdmin(blocks),
     translations: translations.map(mapTranslation),
   };
@@ -153,7 +161,12 @@ export async function getAdminBrandNarrativeList(params?: {
   let items = rows.map((row) => {
     const rowTranslations = translationsByNarrative.get(row.id) ?? [];
     const display = pickTranslationForDisplay(rowTranslations, defaultLocale);
-    return mapListItem(row, resolveBrandNarrativeDisplayTitle(display, row.slug), rowTranslations.length);
+    return mapListItem(
+      row,
+      resolveBrandNarrativeDisplayTitle(display, row.slug),
+      rowTranslations.length,
+      toNamedTranslations(rowTranslations, (t) => t.title),
+    );
   });
 
   if (params?.status) {

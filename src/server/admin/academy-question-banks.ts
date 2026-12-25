@@ -13,6 +13,7 @@ import {
   adminAcademyQuestionBankPatchSchema,
 } from '@/lib/academy-question-bank-content';
 import { normalizeAcademyListingStatus } from '@/lib/academy-content-shared';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { getDefaultSiteLanguageCode } from '@/server/admin/site-locale';
 import { db } from '@/server/db';
@@ -44,10 +45,12 @@ function mapListItem(
   localeCount: number,
   questionCount: number,
   totalScore: number,
+  translations: Array<{ locale: string; title: string }>,
 ): AdminAcademyQuestionBankListItem {
   return {
     id: row.id,
     title,
+    titleTranslations: toNamedTranslations(translations, (item) => item.title),
     status: normalizeAcademyListingStatus(row.status),
     questionCount,
     totalScore,
@@ -103,6 +106,7 @@ export async function getAdminAcademyQuestionBankList(): Promise<{ items: AdminA
       list.length,
       stats?.count ?? 0,
       stats?.totalScore ?? 0,
+      list,
     );
   });
 
@@ -129,7 +133,7 @@ export async function getAdminAcademyQuestionBankDetail(id: string): Promise<Adm
 
   const display = pickTranslationForDisplay(translations, defaultLocale);
   return {
-    ...mapListItem(row, display?.title?.trim() || 'Untitled question bank', translations.length, count, totalScore),
+    ...mapListItem(row, display?.title?.trim() || 'Untitled question bank', translations.length, count, totalScore, translations),
     translations: translations.map(mapTranslation),
   };
 }

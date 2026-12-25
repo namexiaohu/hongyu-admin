@@ -5,6 +5,8 @@ import { Button, Modal, Space, Table, Typography, message } from 'antd';
 import { useCallback, useEffect, useState, useTransition } from 'react';
 
 import { LessonEditorModal } from '@/components/academy/lesson-editor-modal';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import type { AdminAcademyLessonDetail, AdminAcademyLessonListItem } from '@/lib/academy-lesson-content';
 import type { AdminSiteLanguageRow } from '@/server/admin/languages';
 
@@ -24,6 +26,7 @@ function formatDuration(seconds: number) {
 }
 
 export function LessonManagerModal({ open, unitId, unitTitle, activeLanguages, onClose }: Props) {
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const [items, setItems] = useState<AdminAcademyLessonListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -132,7 +135,19 @@ export function LessonManagerModal({ open, unitId, unitTitle, activeLanguages, o
             locale={{ emptyText: '暂无课时' }}
             columns={[
               { title: '#', width: 50, render: (_: unknown, __: AdminAcademyLessonListItem, index: number) => index + 1 },
-              { title: '标题', dataIndex: 'title', ellipsis: true },
+              {
+                title: '标题',
+                dataIndex: 'title',
+                width: 260,
+                render: (_: unknown, row: AdminAcademyLessonListItem) => (
+                  <AdminMultilingualName
+                    translations={row.titleTranslations}
+                    defaultLocale={defaultLocale}
+                    fallback={row.title || '—'}
+                    compact
+                  />
+                ),
+              },
               {
                 title: '时长',
                 dataIndex: 'durationSeconds',

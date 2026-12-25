@@ -15,6 +15,7 @@ import {
   summarizeQuestionContent,
   validateQuestionContent,
 } from '@/lib/academy-question-content';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { getDefaultSiteLanguageCode } from '@/server/admin/site-locale';
 import { db } from '@/server/db';
@@ -59,14 +60,23 @@ function mapListItem(
   row: typeof academyQuestions.$inferSelect,
   summary: string,
   localeCount: number,
+  translations: Array<{ locale: string; content: AcademyQuestionContent }>,
 ): AdminAcademyQuestionListItem {
+  const questionType = row.questionType as AcademyQuestionType;
   return {
     id: row.id,
     questionBankId: row.questionBankId,
     sortOrder: row.sortOrder,
-    questionType: row.questionType as AcademyQuestionType,
+    questionType,
     score: row.score,
     summary,
+    summaryTranslations: toNamedTranslations(translations, (item) => {
+      try {
+        return summarizeQuestionContent(questionType, item.content ?? defaultContent(questionType));
+      } catch {
+        return '';
+      }
+    }),
     localeCount,
     updatedAt: toIso(row.updatedAt),
   };
@@ -100,7 +110,7 @@ export async function listAdminAcademyQuestions(questionBankId: string): Promise
     const display = pickTranslationForDisplay(list, defaultLocale);
     const content = (display?.content ?? defaultContent(row.questionType as AcademyQuestionType)) as AcademyQuestionContent;
     const summary = summarizeQuestionContent(row.questionType as AcademyQuestionType, content);
-    return mapListItem(row, summary, list.length);
+    return mapListItem(row, summary, list.length, list);
   });
 }
 
@@ -119,7 +129,7 @@ export async function getAdminAcademyQuestionDetail(id: string): Promise<AdminAc
   const summary = summarizeQuestionContent(row.questionType as AcademyQuestionType, content);
 
   return {
-    ...mapListItem(row, summary, translations.length),
+    ...mapListItem(row, summary, translations.length, translations),
     translations: translations.map(mapTranslation),
   };
 }

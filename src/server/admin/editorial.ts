@@ -25,7 +25,10 @@ import {
   type EditorialWorkflowSettings,
 } from '@/lib/editorial-automation';
 import { getAdminEditorialContentList } from '@/server/admin/editorial-content';
-import { ensureEditorialCoverageBoards } from '@/server/admin/editorial-coverage-boards';
+import {
+  ensureEditorialCoverageBoards,
+  loadAllCoverageBoardTranslations,
+} from '@/server/admin/editorial-coverage-boards';
 import { db } from '@/server/db';
 import { editorialSettings } from '@/server/db/schema';
 
@@ -197,7 +200,10 @@ async function buildCoverageMetrics(): Promise<EditorialCoverageMetric[]> {
 }
 
 async function buildDashboard(config: EditorialAutomationConfig): Promise<AdminEditorialDashboard> {
-  const entries = await getAdminEditorialContentList();
+  const [entries, translationsByBoardKey] = await Promise.all([
+    getAdminEditorialContentList(),
+    loadAllCoverageBoardTranslations(),
+  ]);
   const contentCounts = new Map<string, number>();
   for (const entry of entries) {
     incrementBoardContentCounts(contentCounts, entry);
@@ -208,6 +214,7 @@ async function buildDashboard(config: EditorialAutomationConfig): Promise<AdminE
     count: contentCounts.get(board.key) ?? 0,
     enabled: board.enabled !== false,
     custom: !isSystemBoardKey(board.key),
+    translations: translationsByBoardKey.get(board.key) ?? [],
   })));
 
   return {

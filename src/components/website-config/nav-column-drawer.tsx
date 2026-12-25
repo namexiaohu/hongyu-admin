@@ -4,11 +4,12 @@ import { DeleteOutlined, DownOutlined, EditOutlined, PlusOutlined, UpOutlined } 
 import { Button, Drawer, Form, Input, Popconfirm, Space, Switch, Table, Tabs, Tag, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { ContentEditorLocaleTab } from '@/components/admin/content-editor-locale-tab';
 import { ContentTranslateButton } from '@/components/admin/content-translate-button';
 import { NavItemModal } from '@/components/website-config/nav-item-modal';
 import { applyNonemptyTranslatedFields } from '@/lib/content-translate-config';
-import { createNavId, hasNavLocaleContent, isNavEnabled, resolveNavEditorDraftName, resolveNavName, type NavColumn, type NavItem } from '@/lib/website-config';
+import { createNavId, hasNavLocaleContent, isNavEnabled, navEntityTranslations, resolveNavEditorDraftName, resolveNavName, type NavColumn, type NavItem } from '@/lib/website-config';
 import type { AdminSiteLanguageRow } from '@/server/admin/languages';
 
 type LocaleColumnDraft = { name: string };
@@ -146,7 +147,18 @@ export function NavColumnDrawer({ open, column, activeLanguages, onClose, onSave
   }
 
   const columns = [
-    { title: '标题', ellipsis: true, render: (_: unknown, record: NavItem) => resolveNavName(record, defaultLocale) || record.name || '—' },
+    {
+      title: '标题',
+      width: 220,
+      render: (_: unknown, record: NavItem) => (
+        <AdminMultilingualName
+          translations={navEntityTranslations(record)}
+          defaultLocale={defaultLocale}
+          fallback={resolveNavName(record, defaultLocale) || record.name || '—'}
+          compact
+        />
+      ),
+    },
     { title: '链接', dataIndex: 'href', ellipsis: true },
     {
       title: '状态',

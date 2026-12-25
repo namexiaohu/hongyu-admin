@@ -1,3 +1,5 @@
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 export const brandStatuses = ['active', 'inactive'] as const;
 
 export type BrandStatus = (typeof brandStatuses)[number];
@@ -19,6 +21,7 @@ export type AdminBrandListItem = {
   primaryLocale: string;
   localeCount: number;
   locales: string[];
+  nameTranslations: NamedTranslation[];
   createdAt: string;
   updatedAt: string;
 };

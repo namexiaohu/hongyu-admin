@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { AdminListPagination } from '@/components/admin/admin-list-pagination';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminPageHeaderStats } from '@/components/admin/admin-page-header-stats';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
 import { adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
@@ -22,6 +23,7 @@ import {
   readStoredPageSize,
   writeStoredPageSize,
 } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import {
   ROOT_CATEGORY_PARENT_KEY,
   type AdminCategoryListItem,
@@ -117,6 +119,7 @@ export function CategoriesClient({
 }: CategoriesClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const initialMountRef = useRef(true);
   const hydratedPageSizeRef = useRef(false);
 
@@ -380,13 +383,15 @@ export function CategoriesClient({
     {
       title: '分类名称',
       dataIndex: 'name',
-      width: 180,
-      ellipsis: true,
+      width: 260,
       onHeaderCell: adminTableNowrapHeader,
-      render: (value: string) => (
-        <Tooltip title={value}>
-          <Typography.Text ellipsis>{value}</Typography.Text>
-        </Tooltip>
+      render: (_: unknown, row: AdminCategoryListItem) => (
+        <AdminMultilingualName
+          translations={row.nameTranslations}
+          defaultLocale={defaultLocale}
+          fallback={row.name || '—'}
+          compact
+        />
       ),
     },
     {
@@ -510,7 +515,7 @@ export function CategoriesClient({
               pagination={false}
               tableLayout="fixed"
               style={{ width: '100%' }}
-              scroll={adminTableScroll(980)}
+              scroll={adminTableScroll(1060)}
               dataSource={listState.items}
               columns={columns}
               locale={{ emptyText: '该层级下暂无子分类' }}

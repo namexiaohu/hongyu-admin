@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 
 import { AdminListPagination } from '@/components/admin/admin-list-pagination';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminPageHeaderStats } from '@/components/admin/admin-page-header-stats';
 import { AdminEditorialRowActions } from '@/components/admin/admin-row-actions';
 import {
@@ -87,10 +88,12 @@ export function AdminOtherContentClient({
   initialList,
   initialQuery,
   activeLanguages,
+  defaultLocale,
 }: {
   initialList: ListState;
   initialQuery: AdminListQuery;
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -235,11 +238,15 @@ export function AdminOtherContentClient({
     {
       title: '标题',
       dataIndex: 'title',
-      width: 220,
-      ellipsis: true,
+      width: 300,
       onHeaderCell: adminTableNowrapHeader,
-      render: (value: string) => (
-        <Typography.Text ellipsis title={value}>{value}</Typography.Text>
+      render: (value: string, row: AdminEditorialContentListItem) => (
+        <AdminMultilingualName
+          translations={row.titleTranslations ?? []}
+          defaultLocale={defaultLocale}
+          fallback={value}
+          compact
+        />
       ),
     },
     {
@@ -322,7 +329,7 @@ export function AdminOtherContentClient({
             pagination={false}
             tableLayout="fixed"
             style={{ width: '100%' }}
-            scroll={adminTableScroll(980)}
+            scroll={adminTableScroll(1060)}
             dataSource={listState.items}
             columns={columns}
             locale={{ emptyText: '暂无其他内容' }}

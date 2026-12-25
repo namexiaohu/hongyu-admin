@@ -1,3 +1,5 @@
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 export type AdminShippingMethodListItem = {
   id: string;
   code: string;
@@ -9,6 +11,7 @@ export type AdminShippingMethodListItem = {
   primaryLocale: string;
   localeCount: number;
   locales: string[];
+  nameTranslations: NamedTranslation[];
   createdAt: string;
   updatedAt: string;
 };

@@ -402,6 +402,7 @@ function toListItem(
     bodyLinkUrl: content.bodyLinkUrl ?? '',
     status: content.status,
     title: primary.title,
+    titleTranslations: translations.map((item) => ({ locale: item.locale, name: item.title })),
     slug: primary.slug,
     summary: primary.summary,
     primaryLocale: primary.locale,

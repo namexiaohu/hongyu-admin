@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { localeFamily, type NamedTranslation } from '@/lib/multilingual-name';
 import {
   compactListHeroBoards,
   createEmptyListHeroBoards,
@@ -254,6 +255,20 @@ export function resolveNavName(
   if (fromLocales) return fromLocales;
   if (isZhLocale(locale)) return entity.name?.trim() || '';
   return '';
+}
+
+/** 后台列表展示用：合并 JSONB locales 与顶层中文 name，供 AdminMultilingualName 使用。 */
+export function navEntityTranslations(
+  entity: { name: string; locales?: Record<string, { name?: string }> },
+): NamedTranslation[] {
+  const entries = Object.entries(entity.locales ?? {})
+    .map(([locale, copy]) => ({ locale, name: copy?.name?.trim() ?? '' }))
+    .filter((item) => item.name);
+  // 顶层 name 是中文规范存储；仅当 locales 中缺少中文条目时补充，避免同名覆盖
+  if (entity.name?.trim() && !entries.some((item) => localeFamily(item.locale) === 'zh')) {
+    entries.push({ locale: 'zh-CN', name: entity.name.trim() });
+  }
+  return entries;
 }
 
 /** Admin editor draft: zh / default language may read top-level `name` when locales lack that key. */

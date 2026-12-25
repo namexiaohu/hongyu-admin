@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 /* ─── Storefront / shared types (kept for backward compat) ─── */
 
 export type ProductCoverageBoard = {
@@ -38,6 +40,7 @@ export type ProductCoverageMetric = {
   key: string;
   /** Display name resolved from translations (falls back to key) */
   title: string;
+  nameTranslations: NamedTranslation[];
   count: number;
   sourceMode: 'code-seeded' | 'admin-managed';
   note: string;

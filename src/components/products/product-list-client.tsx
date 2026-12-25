@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 
 import { AdminListPagination } from '@/components/admin/admin-list-pagination';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminPageHeaderStats } from '@/components/admin/admin-page-header-stats';
 import { ADMIN_ACTION_TOOLTIP_PROPS, AdminEntityRowActions } from '@/components/admin/admin-row-actions';
 import { ProductFeatureAssignmentModal } from '@/components/products/product-feature-assignment-modal';
@@ -29,6 +30,7 @@ import {
   purchaseModeLabels,
 } from '@/lib/admin-display';
 import { buildAdminListRowIndexColumn, readStoredPageSize, writeStoredPageSize } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import { COMMON_CURRENCIES } from '@/lib/currencies';
 import type { AdminCategoryTreeNode } from '@/lib/category-content';
 import {
@@ -108,6 +110,7 @@ export function ProductListClient({
 }: ProductListClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const initialMountRef = useRef(true);
   const hydratedPageSizeRef = useRef(false);
 
@@ -261,9 +264,16 @@ export function ProductListClient({
     {
       title: '产品名称',
       dataIndex: 'name',
-      width: 260,
-      ellipsis: true,
+      width: 300,
       ...adminTableNowrapHeader(),
+      render: (_: unknown, row: AdminProductListItem) => (
+        <AdminMultilingualName
+          translations={row.nameTranslations}
+          defaultLocale={defaultLocale}
+          fallback={row.name || '—'}
+          compact
+        />
+      ),
     },
     { title: 'SPU', dataIndex: 'spu', width: 140, ...adminTableNowrapHeader() },
     {
@@ -476,7 +486,7 @@ export function ProductListClient({
           dataSource={listState.items}
           pagination={false}
           locale={{ emptyText: <Empty description="暂无产品" /> }}
-          scroll={adminTableScroll(1200)}
+          scroll={adminTableScroll(1280)}
         />
 
         <AdminListPagination

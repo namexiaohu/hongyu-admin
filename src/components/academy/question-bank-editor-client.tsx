@@ -11,6 +11,7 @@ import { Button, Card, Form, InputNumber, Space, Table, Tabs, Typography, messag
 import Link from 'next/link';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { ContentEditorLocaleTab } from '@/components/admin/content-editor-locale-tab';
 import type { AdminAcademyQuestionBankDetail, AdminAcademyQuestionBankListItem } from '@/lib/academy-question-bank-content';
 import type { AdminAcademyQuestionListItem } from '@/lib/academy-question-content';
@@ -251,7 +252,19 @@ export function QuestionBankEditorClient({ bankId, initialDetail, activeLanguage
             { title: '#', width: 48, render: (_: unknown, __: AdminAcademyQuestionListItem, index: number) => index + 1 },
             { title: '题型', dataIndex: 'questionType', width: 100, render: (v: keyof typeof academyQuestionTypeLabels) => academyQuestionTypeLabels[v] },
             { title: '分数', dataIndex: 'score', width: 72 },
-            { title: '摘要', dataIndex: 'summary', ellipsis: true },
+            {
+              title: '摘要',
+              dataIndex: 'summary',
+              width: 320,
+              render: (_: unknown, row: AdminAcademyQuestionListItem) => (
+                <AdminMultilingualName
+                  translations={row.summaryTranslations}
+                  defaultLocale={defaultLocale}
+                  fallback={row.summary || '—'}
+                  compact
+                />
+              ),
+            },
             {
               title: '操作',
               width: 220,

@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AdminListPagination } from '@/components/admin/admin-list-pagination';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminPageHeaderStats } from '@/components/admin/admin-page-header-stats';
 import { AdminEditorialRowActions } from '@/components/admin/admin-row-actions';
 import {
@@ -16,6 +17,7 @@ import {
   adminTableScroll,
 } from '@/components/admin/admin-table';
 import { formatAdminDate } from '@/lib/admin-display';
+import { formatMultilingualNameTag } from '@/lib/multilingual-name';
 import {
   type AdminListPageSize,
   type AdminListQuery,
@@ -66,6 +68,7 @@ type BoardContentListClientProps = {
   initialList: BoardContentListState;
   initialQuery: AdminListQuery;
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
   renderEditorModal: (props: {
     open: boolean;
     boardKey: string;
@@ -123,6 +126,7 @@ export function BoardContentListClient({
   initialList,
   initialQuery,
   activeLanguages,
+  defaultLocale,
   renderEditorModal,
 }: BoardContentListClientProps) {
   const router = useRouter();
@@ -342,16 +346,22 @@ export function BoardContentListClient({
     })();
   }
 
+  const renderTitleCell = (value: string, row: AdminEditorialContentListItem) => (
+    <AdminMultilingualName
+      translations={row.titleTranslations ?? []}
+      defaultLocale={defaultLocale}
+      fallback={value}
+      compact
+    />
+  );
+
   const contentColumns = [
     {
       title: '标题',
       dataIndex: 'title',
-      width: 180,
-      ellipsis: true,
+      width: 300,
       onHeaderCell: adminTableNowrapHeader,
-      render: (value: string) => (
-        <Typography.Text ellipsis title={value}>{value}</Typography.Text>
-      ),
+      render: renderTitleCell,
     },
     ...(showSlugColumn ? [{
       title: 'Slug',
@@ -425,16 +435,16 @@ export function BoardContentListClient({
           pagination={false}
           tableLayout="fixed"
           style={{ width: '100%' }}
-          scroll={adminTableScroll(showSlugColumn ? 980 : 820)}
+          scroll={adminTableScroll(showSlugColumn ? 1100 : 940)}
           dataSource={listState.items}
           columns={isUnassigned ? [
             buildAdminListRowIndexColumn(listState.page, listState.pageSize),
             {
               title: '标题',
               dataIndex: 'title',
-              width: 160,
-              ellipsis: true,
+              width: 300,
               onHeaderCell: adminTableNowrapHeader,
+              render: renderTitleCell,
             },
             {
               title: '原看板 Key',
@@ -463,7 +473,12 @@ export function BoardContentListClient({
 
   const tabItems = boards.map((board) => ({
     key: board.key,
-    label: `${board.title} (${board.key})`,
+    label: formatMultilingualNameTag(
+      board.title,
+      board.translations ?? [],
+      defaultLocale,
+      board.key,
+    ),
     children: activeBoardKey === board.key ? renderBoardPanel(board.key) : null,
   }));
 

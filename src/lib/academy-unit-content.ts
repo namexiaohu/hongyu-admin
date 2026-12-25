@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 export type AdminAcademyUnitListItem = {
   id: string;
   courseId: string;
@@ -9,6 +11,7 @@ export type AdminAcademyUnitListItem = {
   coverValue: string;
   coverPreviewUrl: string;
   title: string;
+  titleTranslations: NamedTranslation[];
   lessonCount: number;
   localeCount: number;
   updatedAt: string;

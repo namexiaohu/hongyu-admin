@@ -5,14 +5,16 @@ import { AdminOtherContentClient } from './other-content-client';
 import { parseAdminListQuery } from '@/lib/admin-list-query';
 import { getAdminEditorialContentListPaginated } from '@/server/admin/editorial-content';
 import { getActiveAdminSiteLanguages } from '@/server/admin/languages';
+import { getDefaultSiteLanguageCode } from '@/server/admin/site-locale';
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 async function OtherContentPageContent({ searchParams }: PageProps) {
-  const [activeLanguages, params] = await Promise.all([
+  const [activeLanguages, defaultLocale, params] = await Promise.all([
     getActiveAdminSiteLanguages(),
+    getDefaultSiteLanguageCode(),
     searchParams,
   ]);
 
@@ -29,6 +31,7 @@ async function OtherContentPageContent({ searchParams }: PageProps) {
       initialList={initialList}
       initialQuery={initialQuery}
       activeLanguages={activeLanguages}
+      defaultLocale={defaultLocale}
     />
   );
 }

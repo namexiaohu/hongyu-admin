@@ -5,6 +5,7 @@ import { Button, Card, Input, Space, Table, Tag, Tooltip, Typography, message } 
 import { useMemo, useState, useTransition } from 'react';
 
 import { AdminEditorialRowActions } from '@/components/admin/admin-row-actions';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { ADMIN_TABLE_EDITORIAL_ACTIONS_WIDTH, adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
 import { BrandNarrativeEditorModal } from '@/components/brand-narratives/brand-narrative-editor-modal';
 import { formatAdminDate } from '@/lib/admin-display';
@@ -22,6 +23,7 @@ type BrandNarrativeListClientProps = {
     total: number;
   };
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
 };
 
 const narrativeStatusLabels: Record<BrandNarrativeStatus, string> = {
@@ -68,7 +70,7 @@ function toListItem(detail: AdminBrandNarrativeDetail): AdminBrandNarrativeListI
   };
 }
 
-export function BrandNarrativeListClient({ initialList, activeLanguages }: BrandNarrativeListClientProps) {
+export function BrandNarrativeListClient({ initialList, activeLanguages, defaultLocale }: BrandNarrativeListClientProps) {
   const [items, setItems] = useState(initialList.items);
   const [keyword, setKeyword] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -139,12 +141,15 @@ export function BrandNarrativeListClient({ initialList, activeLanguages }: Brand
     {
       title: '标题',
       dataIndex: 'title',
-      ellipsis: true,
+      width: 280,
       onHeaderCell: adminTableNowrapHeader,
-      render: (value: string) => (
-        <Tooltip title={value}>
-          <Typography.Text ellipsis>{value}</Typography.Text>
-        </Tooltip>
+      render: (value: string, row: AdminBrandNarrativeListItem) => (
+        <AdminMultilingualName
+          translations={row.nameTranslations ?? []}
+          defaultLocale={defaultLocale}
+          fallback={value}
+          compact
+        />
       ),
     },
     {

@@ -11,6 +11,8 @@ import { Button, Modal, Space, Table, Typography, message } from 'antd';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 
 import { QuestionEditorModal } from '@/components/academy/question-editor-modal';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import type { AdminAcademyQuestionBankListItem } from '@/lib/academy-question-bank-content';
 import type { AdminAcademyQuestionDetail, AdminAcademyQuestionListItem } from '@/lib/academy-question-content';
 import { academyQuestionTypeLabels } from '@/lib/academy-question-content';
@@ -40,6 +42,7 @@ export function QuestionManagerModal({
   onClose,
   onSaved,
 }: Props) {
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const [questions, setQuestions] = useState<AdminAcademyQuestionListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -171,7 +174,19 @@ export function QuestionManagerModal({
                 render: (value: keyof typeof academyQuestionTypeLabels) => academyQuestionTypeLabels[value],
               },
               { title: '分数', dataIndex: 'score', width: 72 },
-              { title: '摘要', dataIndex: 'summary', ellipsis: true },
+              {
+                title: '摘要',
+                dataIndex: 'summary',
+                width: 320,
+                render: (_: unknown, row: AdminAcademyQuestionListItem) => (
+                  <AdminMultilingualName
+                    translations={row.summaryTranslations}
+                    defaultLocale={defaultLocale}
+                    fallback={row.summary || '—'}
+                    compact
+                  />
+                ),
+              },
               {
                 title: '操作',
                 width: 220,

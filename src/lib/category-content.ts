@@ -1,3 +1,5 @@
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 export const categoryStatuses = ['active', 'inactive'] as const;
 
 export type CategoryStatus = (typeof categoryStatuses)[number];
@@ -22,6 +24,7 @@ export type AdminCategoryListItem = {
   primaryLocale: string;
   localeCount: number;
   locales: string[];
+  nameTranslations: NamedTranslation[];
   createdAt: string;
   updatedAt: string;
 };

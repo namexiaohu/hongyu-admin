@@ -4,6 +4,7 @@ import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Input, Popconfirm, Select, Space, Table, Tag, Tooltip, Typography, message } from 'antd';
 import { useMemo, useState, useTransition } from 'react';
 
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
 import { PartnerCenterEditorModal } from '@/components/partner-centers/partner-center-editor-modal';
 import { formatAdminDate } from '@/lib/admin-display';
@@ -19,6 +20,7 @@ import type { AdminSiteLanguageRow } from '@/server/admin/languages';
 type Props = {
   initialList: { items: AdminPartnerCenterListItem[]; total: number };
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
 };
 
 const regionColors: Record<CenterRegion, string> = {
@@ -64,7 +66,7 @@ function toListItem(d: AdminPartnerCenterDetail): AdminPartnerCenterListItem {
   };
 }
 
-export function PartnerCenterListClient({ initialList, activeLanguages }: Props) {
+export function PartnerCenterListClient({ initialList, activeLanguages, defaultLocale }: Props) {
   const [items, setItems] = useState(initialList.items);
   const [keyword, setKeyword] = useState('');
   const [regionFilter, setRegionFilter] = useState<CenterRegion | ''>('');
@@ -96,7 +98,12 @@ export function PartnerCenterListClient({ initialList, activeLanguages }: Props)
 
   const columns = [
     buildAdminListRowIndexColumn(1, filtered.length || 1),
-    { title: '名称', dataIndex: 'name', ellipsis: true, onHeaderCell: adminTableNowrapHeader, render: (v: string) => <Tooltip title={v}><Typography.Text ellipsis>{v}</Typography.Text></Tooltip> },
+    {
+      title: '名称', dataIndex: 'name', width: 260, onHeaderCell: adminTableNowrapHeader,
+      render: (v: string, row: AdminPartnerCenterListItem) => (
+        <AdminMultilingualName translations={row.nameTranslations ?? []} defaultLocale={defaultLocale} fallback={v} compact />
+      ),
+    },
     { title: 'Slug', dataIndex: 'slug', width: 160, ellipsis: true, onHeaderCell: adminTableNowrapHeader },
     {
       title: '地区', dataIndex: 'region', width: 130, onHeaderCell: adminTableNowrapHeader,

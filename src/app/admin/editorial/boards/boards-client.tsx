@@ -4,6 +4,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Space, Table, Tag, message } from 'antd';
 import { useMemo, useState } from 'react';
 
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminPageHeaderStats } from '@/components/admin/admin-page-header-stats';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
 import { adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
@@ -20,10 +21,12 @@ export function AdminEditorialBoardsClient({
   initialDashboard,
   initialEntries,
   activeLanguages,
+  defaultLocale,
 }: {
   initialDashboard: AdminEditorialDashboard;
   initialEntries: AdminEditorialContentListItem[];
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
 }) {
   const [dashboard, setDashboard] = useState(initialDashboard);
   const [entries] = useState(initialEntries);
@@ -137,9 +140,15 @@ export function AdminEditorialBoardsClient({
             {
               title: '看板',
               dataIndex: 'title',
-              width: 160,
-              ellipsis: true,
+              width: 260,
               onHeaderCell: adminTableNowrapHeader,
+              render: (_: string, row: EditorialCoverageMetric) => (
+                <AdminMultilingualName
+                  translations={row.translations}
+                  defaultLocale={defaultLocale}
+                  fallback={row.title}
+                />
+              ),
             },
             {
               title: '类型',

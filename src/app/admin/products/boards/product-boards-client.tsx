@@ -5,10 +5,12 @@ import { Button, Card, Space, Table, Tag, message } from 'antd';
 import { useState, useTransition } from 'react';
 
 import { AdminPageHeaderStats } from '@/components/admin/admin-page-header-stats';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
 import { adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
 import { ProductBoardEditorModal } from '@/components/products/product-board-editor-modal';
 import { buildAdminListRowIndexColumn } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import type {
   AdminProductBoardsDashboard,
   ProductCoverageMetric,
@@ -22,6 +24,7 @@ export function AdminProductBoardsClient({
   initialDashboard: AdminProductBoardsDashboard;
   activeLanguages: AdminSiteLanguageRow[];
 }) {
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const [dashboard, setDashboard] = useState(initialDashboard);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingBoard, setEditingBoard] = useState<ProductCoverageMetric | null>(null);
@@ -118,16 +121,23 @@ export function AdminProductBoardsClient({
           pagination={false}
           tableLayout="fixed"
           style={{ width: '100%' }}
-          scroll={adminTableScroll(1000)}
+          scroll={adminTableScroll(1100)}
           dataSource={boards}
           columns={[
             buildAdminListRowIndexColumn(1, Math.max(boards.length, 1)),
             {
               title: '看板',
               dataIndex: 'title',
-              width: 160,
-              ellipsis: true,
+              width: 260,
               onHeaderCell: adminTableNowrapHeader,
+              render: (_: unknown, row: ProductCoverageMetric) => (
+                <AdminMultilingualName
+                  translations={row.nameTranslations}
+                  defaultLocale={defaultLocale}
+                  fallback={row.title || '—'}
+                  compact
+                />
+              ),
             },
             {
               title: '类型',

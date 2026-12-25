@@ -105,6 +105,29 @@ async function loadBoardRows() {
   return db.select().from(editorialCoverageBoards);
 }
 
+/** 一次性取出所有看板的多语言名称，供后台列表展示（避免 N+1 查询）。 */
+export async function loadAllCoverageBoardTranslations() {
+  const rows = await db
+    .select({
+      boardKey: editorialCoverageBoards.boardKey,
+      locale: editorialCoverageBoardTranslations.locale,
+      name: editorialCoverageBoardTranslations.name,
+    })
+    .from(editorialCoverageBoards)
+    .innerJoin(
+      editorialCoverageBoardTranslations,
+      eq(editorialCoverageBoardTranslations.boardId, editorialCoverageBoards.id),
+    );
+
+  const map = new Map<string, Array<{ locale: string; name: string }>>();
+  for (const row of rows) {
+    const bucket = map.get(row.boardKey) ?? [];
+    bucket.push({ locale: row.locale, name: row.name });
+    map.set(row.boardKey, bucket);
+  }
+  return map;
+}
+
 async function persistCoverageBoardsJsonSnapshot(boards: EditorialCoverageBoard[]) {
   const [row] = await db.select({ id: editorialSettings.id }).from(editorialSettings).where(eq(editorialSettings.id, EDITORIAL_SETTINGS_ROW_ID)).limit(1);
   if (!row) return;

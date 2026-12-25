@@ -14,6 +14,7 @@ import {
   sortProductCoverageBoards,
   upsertProductCoverageBoardSchema,
 } from '@/lib/product-boards';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { getDefaultSiteLanguageCode } from '@/server/admin/site-locale';
 import { db } from '@/server/db';
@@ -111,6 +112,7 @@ export async function listProductCoverageBoards(): Promise<ProductCoverageMetric
     return {
       key: row.boardKey,
       title: display?.name?.trim() || row.boardKey,
+      nameTranslations: toNamedTranslations(translations, (item) => item.name),
       note: display?.description?.trim() || '',
       sourceMode: toSourceMode(row.sourceMode),
       enabled: row.enabled !== false,

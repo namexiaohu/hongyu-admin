@@ -5,6 +5,7 @@ import { Button, Card, Input, Space, Table, Tag, Tooltip, Typography, message } 
 import { useMemo, useState, useTransition } from 'react';
 
 import { AdminEditorialRowActions } from '@/components/admin/admin-row-actions';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { ADMIN_TABLE_EDITORIAL_ACTIONS_WIDTH, adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
 import { SolutionEditorModal } from '@/components/solutions/solution-editor-modal';
 import { type ProductBoardOption } from '@/components/products/product-board-multi-select';
@@ -24,6 +25,7 @@ type SolutionListClientProps = {
     total: number;
   };
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
   boardOptions: ProductBoardOption[];
   categoryTree: AdminCategoryTreeNode[];
 };
@@ -73,7 +75,7 @@ function toListItem(detail: AdminSolutionDetail): AdminSolutionListItem {
   };
 }
 
-export function SolutionListClient({ initialList, activeLanguages, boardOptions, categoryTree }: SolutionListClientProps) {
+export function SolutionListClient({ initialList, activeLanguages, defaultLocale, boardOptions, categoryTree }: SolutionListClientProps) {
   const [items, setItems] = useState(initialList.items);
   const [keyword, setKeyword] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -144,12 +146,15 @@ export function SolutionListClient({ initialList, activeLanguages, boardOptions,
     {
       title: '标题',
       dataIndex: 'title',
-      ellipsis: true,
+      width: 280,
       onHeaderCell: adminTableNowrapHeader,
-      render: (value: string) => (
-        <Tooltip title={value}>
-          <Typography.Text ellipsis>{value}</Typography.Text>
-        </Tooltip>
+      render: (value: string, row: AdminSolutionListItem) => (
+        <AdminMultilingualName
+          translations={row.nameTranslations ?? []}
+          defaultLocale={defaultLocale}
+          fallback={value}
+          compact
+        />
       ),
     },
     {

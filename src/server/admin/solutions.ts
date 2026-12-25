@@ -26,6 +26,7 @@ import {
   resolveStorefrontHeroCoverDisplay,
 } from '@/lib/hero-cover-display';
 import { resolveOssAssetUrl, toOssStorageKey } from '@/lib/oss-asset-url';
+import { toNamedTranslations, type NamedTranslation } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { normalizeSlug } from '@/lib/slug';
 import {
@@ -80,6 +81,7 @@ function mapListItem(
   title: string,
   localeCount: number,
   boardKeys: string[],
+  nameTranslations: NamedTranslation[],
 ): AdminSolutionListItem {
   const { background: bg, cover } = resolveAdminRowMediaPreviews(row, resolveOssAssetUrl);
 
@@ -104,6 +106,7 @@ function mapListItem(
     heroCopyStyle: (row.heroCopyStyle as import('@/lib/hero-copy-style').HeroCopyStyle | null) ?? null,
     title,
     localeCount,
+    nameTranslations,
     publishedAt: row.publishedAt ? toIso(row.publishedAt) : null,
     updatedAt: toIso(row.updatedAt),
   };
@@ -188,6 +191,7 @@ async function mapDetail(
       resolveSolutionDisplayTitle(display, row.slug),
       translations.length,
       boardKeyMap.get(row.id) ?? [],
+      toNamedTranslations(translations, (t) => t.title),
     ),
     materials: (row.materials ?? []) as SolutionMaterial[],
     blocks: mapBlocksCoverForAdmin(blocks),
@@ -229,6 +233,7 @@ export async function getAdminSolutionList(params?: {
       resolveSolutionDisplayTitle(display, row.slug),
       rowTranslations.length,
       boardKeyMap.get(row.id) ?? [],
+      toNamedTranslations(rowTranslations, (t) => t.title),
     );
   });
 

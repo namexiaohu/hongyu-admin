@@ -21,6 +21,7 @@ import {
 } from '@/lib/market-event-content';
 import type { AgendaGroup } from '@/server/db/schema';
 import { resolveOssAssetUrl, toOssStorageKey } from '@/lib/oss-asset-url';
+import { toNamedTranslations, type NamedTranslation } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { normalizeSlug } from '@/lib/slug';
 import { db } from '@/server/db';
@@ -46,6 +47,7 @@ function mapListItem(
   row: typeof marketEvents.$inferSelect,
   title: string,
   localeCount: number,
+  nameTranslations: NamedTranslation[],
 ): AdminMarketEventListItem {
   const { background: bg, cover } = resolveAdminRowMediaPreviews(row, resolveOssAssetUrl);
   return {
@@ -70,6 +72,7 @@ function mapListItem(
     sortOrder: row.sortOrder,
     title,
     localeCount,
+    nameTranslations,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -102,7 +105,12 @@ function mapDetail(
 ): AdminMarketEventDetail {
   const display = pickTranslationForDisplay(translations, defaultLocale);
   return {
-    ...mapListItem(row, resolveMarketEventDisplayTitle(display, row.slug), translations.length),
+    ...mapListItem(
+      row,
+      resolveMarketEventDisplayTitle(display, row.slug),
+      translations.length,
+      toNamedTranslations(translations, (t) => t.title),
+    ),
     agenda: (row.agenda ?? []) as AgendaGroup[],
     translations: translations.map(mapTranslation),
   };
@@ -127,7 +135,12 @@ export async function getAdminMarketEventList() {
   const items = rows.map((row) => {
     const rowT = byId.get(row.id) ?? [];
     const display = pickTranslationForDisplay(rowT, defaultLocale);
-    return mapListItem(row, resolveMarketEventDisplayTitle(display, row.slug), rowT.length);
+    return mapListItem(
+      row,
+      resolveMarketEventDisplayTitle(display, row.slug),
+      rowT.length,
+      toNamedTranslations(rowT, (t) => t.title),
+    );
   });
 
   return { items, total: items.length };

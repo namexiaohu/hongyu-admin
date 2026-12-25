@@ -13,8 +13,10 @@ import {
   adminTableScroll,
 } from '@/components/admin/admin-table';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { formatAdminDate } from '@/lib/admin-display';
 import { buildAdminListRowIndexColumn } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import {
   type AcademyStatus,
   academyStatusColors,
@@ -42,6 +44,7 @@ function toListItem(detail: AdminAcademyCourseDetail): AdminAcademyCourseListIte
 }
 
 export function AcademyCourseListClient({ initialList, activeLanguages }: Props) {
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const [items, setItems] = useState(initialList.items);
   const [keyword, setKeyword] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -98,7 +101,20 @@ export function AcademyCourseListClient({ initialList, activeLanguages }: Props)
 
   const columns = [
     buildAdminListRowIndexColumn(1, filtered.length || 1),
-    { title: '标题', dataIndex: 'title', width: 280, ellipsis: true, onHeaderCell: adminTableNowrapHeader },
+    {
+      title: '标题',
+      dataIndex: 'title',
+      width: 300,
+      onHeaderCell: adminTableNowrapHeader,
+      render: (_: unknown, row: AdminAcademyCourseListItem) => (
+        <AdminMultilingualName
+          translations={row.titleTranslations}
+          defaultLocale={defaultLocale}
+          fallback={row.title || '—'}
+          compact
+        />
+      ),
+    },
     { title: 'Slug', dataIndex: 'slug', width: 180, onHeaderCell: adminTableNowrapHeader },
     {
       title: '状态',
@@ -171,7 +187,7 @@ export function AcademyCourseListClient({ initialList, activeLanguages }: Props)
       <Card>
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <Input.Search allowClear placeholder="搜索标题、slug" style={{ maxWidth: 360 }} onSearch={setKeyword} />
-          <Table rowKey="id" pagination={false} tableLayout="fixed" style={{ width: '100%' }} scroll={adminTableScroll(960)} columns={columns} dataSource={filtered} locale={{ emptyText: '暂无课程' }} />
+          <Table rowKey="id" pagination={false} tableLayout="fixed" style={{ width: '100%' }} scroll={adminTableScroll(1000)} columns={columns} dataSource={filtered} locale={{ emptyText: '暂无课程' }} />
         </Space>
       </Card>
       <AcademyEditorModal

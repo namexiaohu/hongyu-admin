@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from 'react';
 
 import { AdminListPagination } from '@/components/admin/admin-list-pagination';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
 import { adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
 import { brandStatusColors, brandStatusLabels, formatAdminDate } from '@/lib/admin-display';
@@ -20,6 +21,7 @@ import {
   readStoredPageSize,
   writeStoredPageSize,
 } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import type { AdminBrandListItem, AdminBrandTranslation } from '@/lib/brand-content';
 import type { AdminSiteLanguageRow } from '@/server/admin/languages';
 
@@ -78,6 +80,7 @@ export function BrandListClient({
 }: BrandListClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const initialMountRef = useRef(true);
   const hydratedPageSizeRef = useRef(false);
 
@@ -242,13 +245,15 @@ export function BrandListClient({
     {
       title: '品牌名称',
       dataIndex: 'name',
-      width: 180,
-      ellipsis: true,
+      width: 260,
       onHeaderCell: adminTableNowrapHeader,
-      render: (value: string) => (
-        <Tooltip title={value}>
-          <Typography.Text ellipsis>{value}</Typography.Text>
-        </Tooltip>
+      render: (_: unknown, row: AdminBrandListItem) => (
+        <AdminMultilingualName
+          translations={row.nameTranslations}
+          defaultLocale={defaultLocale}
+          fallback={row.name || '—'}
+          compact
+        />
       ),
     },
     {
@@ -349,7 +354,7 @@ export function BrandListClient({
               pagination={false}
               tableLayout="fixed"
               style={{ width: '100%' }}
-              scroll={adminTableScroll(1020)}
+              scroll={adminTableScroll(1100)}
               dataSource={listState.items}
               columns={columns}
               locale={{ emptyText: '暂无品牌' }}

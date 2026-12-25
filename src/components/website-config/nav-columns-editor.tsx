@@ -4,8 +4,9 @@ import { DeleteOutlined, DownOutlined, EditOutlined, PlusOutlined, UpOutlined } 
 import { Button, Popconfirm, Space, Table, Tag, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { NavColumnDrawer } from '@/components/website-config/nav-column-drawer';
-import { isNavEnabled, resolveNavName, type NavColumn } from '@/lib/website-config';
+import { isNavEnabled, navEntityTranslations, resolveNavName, type NavColumn } from '@/lib/website-config';
 import type { AdminSiteLanguageRow } from '@/server/admin/languages';
 
 type Props = {
@@ -26,8 +27,15 @@ export function NavColumnsEditor({ title, description, columns, onChange, active
   const tableColumns = useMemo(() => [
     {
       title: '栏目标题',
-      ellipsis: true,
-      render: (_: unknown, record: NavColumn) => resolveNavName(record, defaultLocale) || record.name || '—',
+      width: 260,
+      render: (_: unknown, record: NavColumn) => (
+        <AdminMultilingualName
+          translations={navEntityTranslations(record)}
+          defaultLocale={defaultLocale}
+          fallback={resolveNavName(record, defaultLocale) || record.name || '—'}
+          compact
+        />
+      ),
     },
     {
       title: '链接',

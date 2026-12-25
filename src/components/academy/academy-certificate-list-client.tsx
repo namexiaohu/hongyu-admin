@@ -14,8 +14,10 @@ import {
   adminTableScroll,
 } from '@/components/admin/admin-table';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { formatAdminDate } from '@/lib/admin-display';
 import { buildAdminListRowIndexColumn } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import type { AdminAcademyCertificateDetail, AdminAcademyCertificateListItem } from '@/lib/academy-certificate-content';
 import {
   type AcademyStatus,
@@ -46,6 +48,7 @@ function listingStatus(status: string): AcademyStatus {
 }
 
 export function AcademyCertificateListClient({ initialList, activeLanguages }: Props) {
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const [items, setItems] = useState(initialList.items);
   const [keyword, setKeyword] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -103,7 +106,20 @@ export function AcademyCertificateListClient({ initialList, activeLanguages }: P
 
   const columns = [
     buildAdminListRowIndexColumn(1, filtered.length || 1),
-    { title: '标题', dataIndex: 'title', ellipsis: true, onHeaderCell: adminTableNowrapHeader },
+    {
+      title: '标题',
+      dataIndex: 'title',
+      width: 300,
+      onHeaderCell: adminTableNowrapHeader,
+      render: (_: unknown, row: AdminAcademyCertificateListItem) => (
+        <AdminMultilingualName
+          translations={row.titleTranslations}
+          defaultLocale={defaultLocale}
+          fallback={row.title || '—'}
+          compact
+        />
+      ),
+    },
     { title: 'Slug', dataIndex: 'slug', width: 180, onHeaderCell: adminTableNowrapHeader },
     {
       title: '课程',
@@ -190,7 +206,7 @@ export function AcademyCertificateListClient({ initialList, activeLanguages }: P
       <Card>
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <Input.Search allowClear placeholder="搜索标题、slug" style={{ maxWidth: 360 }} onSearch={setKeyword} />
-          <Table rowKey="id" pagination={false} tableLayout="fixed" style={{ width: '100%' }} scroll={adminTableScroll(800)} columns={columns} dataSource={filtered} locale={{ emptyText: '暂无证书' }} />
+          <Table rowKey="id" pagination={false} tableLayout="fixed" style={{ width: '100%' }} scroll={adminTableScroll(920)} columns={columns} dataSource={filtered} locale={{ emptyText: '暂无证书' }} />
         </Space>
       </Card>
       <AcademyEditorModal

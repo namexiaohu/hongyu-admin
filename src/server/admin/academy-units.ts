@@ -13,6 +13,7 @@ import {
 } from '@/lib/academy-unit-content';
 import { resolveAdminRowMediaPreviews } from '@/lib/admin-media-previews';
 import { resolveOssAssetUrl } from '@/lib/oss-asset-url';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { resolveCoverFieldsForWrite } from '@/server/admin/cover-images';
 import { getDefaultSiteLanguageCode } from '@/server/admin/site-locale';
@@ -44,6 +45,7 @@ function mapListItem(
   title: string,
   localeCount: number,
   lessonCount: number,
+  translations: Array<{ locale: string; title: string }>,
 ): AdminAcademyUnitListItem {
   const { cover } = resolveAdminRowMediaPreviews(row, resolveOssAssetUrl);
   return {
@@ -55,6 +57,7 @@ function mapListItem(
     coverValue: cover.value,
     coverPreviewUrl: cover.previewUrl,
     title,
+    titleTranslations: toNamedTranslations(translations, (item) => item.title),
     lessonCount,
     localeCount,
     updatedAt: toIso(row.updatedAt),
@@ -96,7 +99,7 @@ export async function listAdminAcademyUnits(courseId: string): Promise<AdminAcad
   return rows.map((row) => {
     const list = tByUnit.get(row.id) ?? [];
     const display = pickTranslationForDisplay(list, defaultLocale);
-    return mapListItem(row, display?.title?.trim() || 'Untitled unit', list.length, countByUnit.get(row.id) ?? 0);
+    return mapListItem(row, display?.title?.trim() || 'Untitled unit', list.length, countByUnit.get(row.id) ?? 0, list);
   });
 }
 
@@ -116,7 +119,7 @@ export async function getAdminAcademyUnitDetail(id: string): Promise<AdminAcadem
 
   const display = pickTranslationForDisplay(translations, defaultLocale);
   return {
-    ...mapListItem(row, display?.title?.trim() || 'Untitled unit', translations.length, count),
+    ...mapListItem(row, display?.title?.trim() || 'Untitled unit', translations.length, count, translations),
     translations: translations.map(mapTranslation),
   };
 }

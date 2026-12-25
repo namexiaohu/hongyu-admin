@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { NamedTranslation } from '@/lib/multilingual-name';
+
 export type AcademyLessonMaterial = {
   name: string;
   url: string;
@@ -22,6 +24,7 @@ export type AdminAcademyLessonListItem = {
   durationSeconds: number;
   materials: AcademyLessonMaterial[];
   title: string;
+  titleTranslations: NamedTranslation[];
   localeCount: number;
   updatedAt: string;
 };

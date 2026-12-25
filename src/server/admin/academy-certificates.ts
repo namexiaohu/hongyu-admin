@@ -23,6 +23,7 @@ import {
   resolveStorefrontHeroCoverDisplay,
 } from '@/lib/hero-cover-display';
 import { toOssStorageKey, resolveOssAssetUrl } from '@/lib/oss-asset-url';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { normalizeSlug } from '@/lib/slug';
 import type { ProductGalleryImage } from '@/lib/product-content';
@@ -91,6 +92,7 @@ function mapListItem(
   localeCount: number,
   courseCount: number,
   examCount: number,
+  translations: Array<{ locale: string; title: string }>,
 ): AdminAcademyCertificateListItem {
   const { cover } = resolveAdminRowMediaPreviews(row, resolveOssAssetUrl);
   return {
@@ -109,6 +111,7 @@ function mapListItem(
     teacherCount: row.teacherCount,
     studentCount: row.studentCount,
     title,
+    titleTranslations: toNamedTranslations(translations, (item) => item.title),
     localeCount,
     courseCount,
     examCount,
@@ -175,7 +178,7 @@ function mapDetail(
   const display = pickTranslationForDisplay(translations, defaultLocale);
   const courseIds = courseLinks.map((link) => link.courseId);
   return {
-    ...mapListItem(row, resolveAcademyDisplayTitle(display, row.slug), translations.length, courseIds.length, examCount),
+    ...mapListItem(row, resolveAcademyDisplayTitle(display, row.slug), translations.length, courseIds.length, examCount, translations),
     courseIds,
     courseLinks,
     translations: translations.map(mapTranslation),
@@ -226,6 +229,7 @@ export async function getAdminAcademyCertificateList() {
       rowTranslations.length,
       countById.get(row.id) ?? 0,
       examCountById.get(row.id) ?? 0,
+      rowTranslations,
     );
   });
   return { items, total: items.length };

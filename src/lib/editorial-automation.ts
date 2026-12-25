@@ -121,6 +121,7 @@ export type EditorialCoverageMetric = {
   enabled: boolean;
   custom?: boolean;
   createdAt?: string;
+  translations?: Array<{ locale: string; name: string }>;
 };
 
 export type AdminEditorialDashboard = {

@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState, useTransition } from 'react';
 
 import { LessonManagerModal } from '@/components/academy/lesson-manager-modal';
 import { UnitEditorModal } from '@/components/academy/unit-editor-modal';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import type { AdminAcademyUnitDetail, AdminAcademyUnitListItem } from '@/lib/academy-unit-content';
 import type { AdminSiteLanguageRow } from '@/server/admin/languages';
 
@@ -19,6 +21,7 @@ type Props = {
 };
 
 export function UnitManagerModal({ open, courseId, courseTitle, activeLanguages, onClose, onSaved }: Props) {
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const [items, setItems] = useState<AdminAcademyUnitListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -135,7 +138,19 @@ export function UnitManagerModal({ open, courseId, courseTitle, activeLanguages,
             locale={{ emptyText: '暂无单元' }}
             columns={[
               { title: '#', width: 50, render: (_: unknown, __: AdminAcademyUnitListItem, index: number) => index + 1 },
-              { title: '标题', dataIndex: 'title', ellipsis: true },
+              {
+                title: '标题',
+                dataIndex: 'title',
+                width: 280,
+                render: (_: unknown, row: AdminAcademyUnitListItem) => (
+                  <AdminMultilingualName
+                    translations={row.titleTranslations}
+                    defaultLocale={defaultLocale}
+                    fallback={row.title || '—'}
+                    compact
+                  />
+                ),
+              },
               {
                 title: '课时管理',
                 width: 120,

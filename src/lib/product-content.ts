@@ -1,4 +1,5 @@
 import type { HeroCopyStyle } from '@/lib/hero-copy-style';
+import type { NamedTranslation } from '@/lib/multilingual-name';
 
 export type FaqItem = {
   question: string;
@@ -72,6 +73,7 @@ export type AdminProductListItem = {
   primaryLocale: string;
   localeCount: number;
   locales: string[];
+  nameTranslations: NamedTranslation[];
   boardKey: string | null;
   boardKeys: string[];
   boardLabels: string[];

@@ -14,6 +14,7 @@ import {
   type BrandStatus,
   brandStatuses,
 } from '@/lib/brand-content';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { db } from '@/server/db';
 import { brandTranslations, brands, products } from '@/server/db/schema';
@@ -161,6 +162,7 @@ function toListItem(
     primaryLocale: primary.locale,
     localeCount: translations.length,
     locales: translations.map((item) => item.locale).sort(),
+    nameTranslations: toNamedTranslations(translations, (item) => item.name),
     createdAt: brand.createdAt.toISOString(),
     updatedAt: brand.updatedAt.toISOString(),
   };

@@ -25,7 +25,7 @@ import {
   type StorefrontBlogAuthor,
 } from '@/server/storefront/editorial-content';
 
-export const INSIGHT_BOARD_KEYS = ['case', 'paper', 'experience', 'market'] as const;
+export const INSIGHT_BOARD_KEYS = ['case', 'paper', 'experience'] as const;
 
 /** Homepage news pin board (系统内置「首页置顶」). */
 export const PINNED_INSIGHT_BOARD_KEY = HOME_TOP_BOARD_KEY;
@@ -52,6 +52,7 @@ export type StorefrontInsightListItem = {
 export type StorefrontInsightBoardCount = {
   boardKey: string;
   name: string;
+  description: string;
   count: number;
 };
 
@@ -95,19 +96,32 @@ export type StorefrontInsightDetail = {
   relatedArticles: StorefrontInsightRelatedItem[];
 };
 
-function pickBoardName(rows: Array<{ locale: string; name: string }>, locale: string) {
-  if (!rows.length) return '';
+type BoardTranslationRow = {
+  locale: string;
+  name: string;
+  description: string | null;
+};
+
+type BoardTranslation = {
+  name: string;
+  description: string;
+};
+
+function pickBoardTranslation(rows: BoardTranslationRow[], locale: string): BoardTranslation {
+  if (!rows.length) return { name: '', description: '' };
   const normalized = locale.trim().toLowerCase();
-  const exact = rows.find((row) => row.locale.toLowerCase() === normalized);
-  if (exact) return exact.name;
   const prefix = normalized.split('-')[0];
-  const prefixMatch = rows.find((row) => {
-    const rowLocale = row.locale.toLowerCase();
-    return rowLocale === prefix || rowLocale.startsWith(`${prefix}-`);
-  });
-  if (prefixMatch) return prefixMatch.name;
-  const english = rows.find((row) => row.locale.toLowerCase().startsWith('en'));
-  return english?.name ?? rows[0]?.name ?? '';
+  const chosen = rows.find((row) => row.locale.toLowerCase() === normalized)
+    ?? rows.find((row) => {
+      const rowLocale = row.locale.toLowerCase();
+      return rowLocale === prefix || rowLocale.startsWith(`${prefix}-`);
+    })
+    ?? rows.find((row) => row.locale.toLowerCase().startsWith('en'))
+    ?? rows[0];
+  return {
+    name: chosen?.name ?? '',
+    description: chosen?.description?.trim() ?? '',
+  };
 }
 
 const BOARD_NAME_KEYS = [...INSIGHT_BOARD_KEYS, PINNED_INSIGHT_BOARD_KEY] as const;
@@ -119,12 +133,13 @@ function pinnedContentIds() {
     .where(eq(editorialContentBoards.boardKey, PINNED_INSIGHT_BOARD_KEY));
 }
 
-async function loadBoardNameMap(locale: string) {
+async function loadBoardTranslationMap(locale: string) {
   const rows = await db
     .select({
       boardKey: editorialCoverageBoards.boardKey,
       locale: editorialCoverageBoardTranslations.locale,
       name: editorialCoverageBoardTranslations.name,
+      description: editorialCoverageBoardTranslations.description,
     })
     .from(editorialCoverageBoards)
     .innerJoin(
@@ -133,16 +148,20 @@ async function loadBoardNameMap(locale: string) {
     )
     .where(inArray(editorialCoverageBoards.boardKey, [...BOARD_NAME_KEYS]));
 
-  const map = new Map<string, string>();
+  const map = new Map<string, BoardTranslation>();
   for (const boardKey of BOARD_NAME_KEYS) {
     const translations = rows.filter((row) => row.boardKey === boardKey);
-    map.set(boardKey, pickBoardName(translations, locale) || boardKey);
+    const picked = pickBoardTranslation(translations, locale);
+    map.set(boardKey, {
+      name: picked.name || boardKey,
+      description: picked.description,
+    });
   }
   return map;
 }
 
-function boardNameFromMap(map: Map<string, string>, boardKey: string) {
-  return map.get(boardKey) ?? boardKey;
+function boardNameFromMap(map: Map<string, BoardTranslation>, boardKey: string) {
+  return map.get(boardKey)?.name ?? boardKey;
 }
 
 async function loadInsightRows(boardKey?: string | null) {
@@ -174,7 +193,7 @@ function publishedTime(content: ContentRow) {
   return content.publishedAt?.getTime() || content.createdAt?.getTime() || 0;
 }
 
-async function loadPinnedInsightItems(locale: string, boardNames: Map<string, string>) {
+async function loadPinnedInsightItems(locale: string, boardNames: Map<string, BoardTranslation>) {
   const rows = await db
     .select({
       content: editorialContents,
@@ -325,7 +344,7 @@ export async function getStorefrontInsightsList(input: {
   const boardKey = input.boardKey?.trim() || null;
 
   const [boardNames, rows] = await Promise.all([
-    loadBoardNameMap(locale),
+    loadBoardTranslationMap(locale),
     loadInsightRows(boardKey),
   ]);
 
@@ -358,7 +377,7 @@ export async function getStorefrontInsightsList(input: {
 export async function getStorefrontInsightsBoardCounts(localeInput?: string | null) {
   const locale = editorialLocale(localeInput);
   const [boardNames, rows] = await Promise.all([
-    loadBoardNameMap(locale),
+    loadBoardTranslationMap(locale),
     loadInsightRows(),
   ]);
 
@@ -374,6 +393,7 @@ export async function getStorefrontInsightsBoardCounts(localeInput?: string | nu
   const boards: StorefrontInsightBoardCount[] = INSIGHT_BOARD_KEYS.map((boardKey) => ({
     boardKey,
     name: boardNameFromMap(boardNames, boardKey),
+    description: boardNames.get(boardKey)?.description ?? '',
     count: counts.get(boardKey) ?? 0,
   }));
 
@@ -416,7 +436,7 @@ export async function getStorefrontRandomInsights(input: {
     .orderBy(sql`random()`)
     .limit(limit * 3);
 
-  const boardNames = await loadBoardNameMap(locale);
+  const boardNames = await loadBoardTranslationMap(locale);
   const grouped = groupInsightRows(rows, locale).slice(0, limit);
 
   return {
@@ -474,7 +494,7 @@ export async function getStorefrontInsightDetailBySlug(slugInput: string, locale
   const picked = pickTranslation(translations, locale) ?? preferred.translation;
   const payload = normalizePayload(picked.payload);
   const boardKey = await loadPrimaryBoardKey(contentId);
-  const boardNames = await loadBoardNameMap(locale);
+  const boardNames = await loadBoardTranslationMap(locale);
   const boardName = boardNameFromMap(boardNames, boardKey);
 
   const boardKeys = await db

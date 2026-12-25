@@ -38,6 +38,7 @@ import {
 import { rewriteHtmlOssAssets, toOssStorageKey, resolveOssAssetUrl } from '@/lib/oss-asset-url';
 import { normalizeEntityKeyForSave } from '@/lib/admin-entity-key';
 import type { ProductListQuery } from '@/lib/product-list-query';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { resolveSlugForSave } from '@/lib/slug';
 import {
@@ -459,6 +460,7 @@ function toListItem(
     primaryLocale: primary.locale,
     localeCount: translations.length,
     locales: translations.map((item) => item.locale).sort(),
+    nameTranslations: toNamedTranslations(translations, (item) => item.name),
     boardKey: product.boardKey,
     boardKeys,
     boardLabels,

@@ -4,6 +4,7 @@ import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Input, Popconfirm, Space, Table, Tag, Tooltip, Typography, message } from 'antd';
 import { useMemo, useState, useTransition } from 'react';
 
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
 import { SurgeonEditorModal } from '@/components/surgeons/surgeon-editor-modal';
 import { formatAdminDate } from '@/lib/admin-display';
@@ -14,6 +15,7 @@ import type { AdminSiteLanguageRow } from '@/server/admin/languages';
 type Props = {
   initialList: { items: AdminSurgeonListItem[]; total: number };
   activeLanguages: AdminSiteLanguageRow[];
+  defaultLocale: string;
 };
 
 const gradeLabels: Record<SurgeonGradeKey, string> = { platinum: '铂金', gold: '金', silver: '银' };
@@ -40,7 +42,7 @@ function toListItem(d: AdminSurgeonDetail): AdminSurgeonListItem {
   };
 }
 
-export function SurgeonListClient({ initialList, activeLanguages }: Props) {
+export function SurgeonListClient({ initialList, activeLanguages, defaultLocale }: Props) {
   const [items, setItems] = useState(initialList.items);
   const [keyword, setKeyword] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -69,7 +71,12 @@ export function SurgeonListClient({ initialList, activeLanguages }: Props) {
 
   const columns = [
     buildAdminListRowIndexColumn(1, filtered.length || 1),
-    { title: '姓名', dataIndex: 'name', ellipsis: true, onHeaderCell: adminTableNowrapHeader, render: (v: string) => <Tooltip title={v}><Typography.Text ellipsis>{v}</Typography.Text></Tooltip> },
+    {
+      title: '姓名', dataIndex: 'name', width: 240, onHeaderCell: adminTableNowrapHeader,
+      render: (v: string, row: AdminSurgeonListItem) => (
+        <AdminMultilingualName translations={row.nameTranslations ?? []} defaultLocale={defaultLocale} fallback={v} compact />
+      ),
+    },
     { title: 'Slug', dataIndex: 'slug', width: 140, ellipsis: true, onHeaderCell: adminTableNowrapHeader },
     { title: '等级', dataIndex: 'gradeKey', width: 80, onHeaderCell: adminTableNowrapHeader, render: (v: SurgeonGradeKey) => <Tag color={gradeColors[v]}>{gradeLabels[v]}</Tag> },
     { title: '最近更新', dataIndex: 'updatedAt', width: 148, onHeaderCell: adminTableNowrapHeader, render: (v: string) => <Typography.Text style={{ whiteSpace: 'nowrap' }}>{formatAdminDate(v)}</Typography.Text> },

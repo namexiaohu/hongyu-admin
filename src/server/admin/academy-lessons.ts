@@ -13,6 +13,7 @@ import {
   adminAcademyLessonPatchSchema,
 } from '@/lib/academy-lesson-content';
 import { toOssStorageKey, resolveOssAssetUrl } from '@/lib/oss-asset-url';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { getDefaultSiteLanguageCode } from '@/server/admin/site-locale';
 import { db } from '@/server/db';
@@ -65,6 +66,7 @@ function mapListItem(
   row: typeof academyLessons.$inferSelect,
   title: string,
   localeCount: number,
+  translations: Array<{ locale: string; title: string }>,
 ): AdminAcademyLessonListItem {
   return {
     id: row.id,
@@ -74,6 +76,7 @@ function mapListItem(
     durationSeconds: row.durationSeconds,
     materials: mapMaterialsForAdmin(row.materials as AcademyLessonMaterial[]),
     title,
+    titleTranslations: toNamedTranslations(translations, (item) => item.title),
     localeCount,
     updatedAt: toIso(row.updatedAt),
   };
@@ -105,7 +108,7 @@ export async function listAdminAcademyLessons(unitId: string): Promise<AdminAcad
   return rows.map((row) => {
     const list = tByLesson.get(row.id) ?? [];
     const display = pickTranslationForDisplay(list, defaultLocale);
-    return mapListItem(row, display?.title?.trim() || 'Untitled lesson', list.length);
+    return mapListItem(row, display?.title?.trim() || 'Untitled lesson', list.length, list);
   });
 }
 
@@ -121,7 +124,7 @@ export async function getAdminAcademyLessonDetail(id: string): Promise<AdminAcad
   const display = pickTranslationForDisplay(translations, defaultLocale);
 
   return {
-    ...mapListItem(row, display?.title?.trim() || 'Untitled lesson', translations.length),
+    ...mapListItem(row, display?.title?.trim() || 'Untitled lesson', translations.length, translations),
     translations: translations.map(mapTranslation),
   };
 }

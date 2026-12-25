@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 
 import { AdminListPagination } from '@/components/admin/admin-list-pagination';
+import { AdminMultilingualName } from '@/components/admin/admin-multilingual-name';
 import { AdminPageHeaderStats } from '@/components/admin/admin-page-header-stats';
 import { AdminEntityRowActions } from '@/components/admin/admin-row-actions';
 import { adminTableFixedActionsColumn, adminTableNowrapHeader, adminTableScroll } from '@/components/admin/admin-table';
@@ -20,6 +21,7 @@ import {
   readStoredPageSize,
   writeStoredPageSize,
 } from '@/lib/admin-list-query';
+import { getDefaultLocaleFromLanguages } from '@/lib/multilingual-name';
 import {
   type AdminFeatureDefinitionListItem,
   type AdminFeatureDefinitionTranslation,
@@ -86,6 +88,7 @@ export function FeatureDefinitionListClient({
 }: FeatureDefinitionListClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const defaultLocale = getDefaultLocaleFromLanguages(activeLanguages);
   const initialMountRef = useRef(true);
   const hydratedPageSizeRef = useRef(false);
 
@@ -240,10 +243,16 @@ export function FeatureDefinitionListClient({
     {
       title: '特性名称',
       dataIndex: 'name',
-      width: 160,
-      ellipsis: true,
+      width: 240,
       onHeaderCell: adminTableNowrapHeader,
-      render: (value: string) => <Typography.Text ellipsis title={value}>{value}</Typography.Text>,
+      render: (_: unknown, row: AdminFeatureDefinitionListItem) => (
+        <AdminMultilingualName
+          translations={row.nameTranslations}
+          defaultLocale={defaultLocale}
+          fallback={row.name || '—'}
+          compact
+        />
+      ),
     },
     {
       title: 'Key',
@@ -344,7 +353,7 @@ export function FeatureDefinitionListClient({
               pagination={false}
               tableLayout="fixed"
               style={{ width: '100%' }}
-              scroll={adminTableScroll(1080)}
+              scroll={adminTableScroll(1160)}
               dataSource={listState.items}
               columns={columns}
               locale={{ emptyText: '暂无产品特性' }}

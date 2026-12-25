@@ -177,6 +177,8 @@ export type AdminSummitListItem = {
   sortOrder: number;
   title: string;
   localeCount: number;
+  /** 全部语言标题，供后台列表展示主名称 + 副语言 */
+  nameTranslations?: Array<{ locale: string; name: string }>;
   updatedAt: string;
 };
 

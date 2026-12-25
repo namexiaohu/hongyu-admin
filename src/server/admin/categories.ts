@@ -17,6 +17,7 @@ import {
   categoryStatuses,
   compareCategoryBySortAndName,
 } from '@/lib/category-content';
+import { toNamedTranslations } from '@/lib/multilingual-name';
 import { pickTranslationForDisplay } from '@/lib/pick-translation-for-display';
 import { db } from '@/server/db';
 import { categories, categoryTranslations, productCategories, products } from '@/server/db/schema';
@@ -231,6 +232,7 @@ function toListItem(
     primaryLocale: primary.locale,
     localeCount: translations.length,
     locales: translations.map((item) => item.locale).sort(),
+    nameTranslations: toNamedTranslations(translations, (item) => item.name),
     createdAt: category.createdAt.toISOString(),
     updatedAt: category.updatedAt.toISOString(),
   };
