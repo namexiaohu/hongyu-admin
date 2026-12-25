@@ -7,7 +7,7 @@
 ## 总览
 
 - 测试文件：**26 个**（`unit-node` 22 / `unit-client` 3 / `api` 1）
-- 测试用例：**400 个**
+- 测试用例：**402 个**
 - 入选模块整体：**Stmts 99.54% · Branch 97.36% · Funcs 100% · Lines 99.82%**
 - 最低单项指标：分支 93.1%（`editorial-boards.ts`），行 97.87%（`admin-list-query.ts`），全部达标
 
@@ -58,7 +58,7 @@
 | `src/server/http/server.ts` | 纯进程启动入口（仅 `createServer(createApp()).listen(...)`），由运行时直接执行，不含业务逻辑 | 已在 `vitest.config.mts` 的 `coverage.exclude` 中排除；若新增逻辑需拆到可测模块 |
 | `src/app/api/**/route.ts`（其余 249 个） | 本轮尚未逐条抽取 handler 工厂并建邻接 `*.api.spec.ts` | 按修改触发：改到哪个 Route Handler，就抽工厂 + 补邻接 `*.api.spec.ts` + 登记本矩阵 |
 | `src/lib` 其余模块、`src/server/admin/**`、`src/components/**` | 未纳入本轮矩阵，不虚报覆盖率 | 按业务优先级逐批扩展，每批模块单独达到 ≥90% 后登记 |
-| `src/components/editorial/board-multi-select.tsx` | 有邻接 jsdom smoke（`src/components/editorial/tests/board-multi-select.client.spec.tsx`，3 用例）；交互逻辑已抽到 `src/lib/editorial-board-selection.ts` 并纳入矩阵，未做下拉选项的 DOM 交互模拟，故不计入覆盖率矩阵 | 如需覆盖下拉交互，引入 DOM 交互测试工具后补用例并加入 `coverage.include` |
+| `src/components/editorial/board-multi-select.tsx` | 有邻接 jsdom smoke（`src/components/editorial/tests/board-multi-select.client.spec.tsx`，5 用例，含多语言标签 `Case Review (病例回顾)`、默认语言主名与 key 回退断言）；交互逻辑已抽到 `src/lib/editorial-board-selection.ts` 并纳入矩阵，标签格式化复用已覆盖的 `src/lib/multilingual-name.ts`，未做下拉选项的 DOM 交互模拟，故不计入覆盖率矩阵 | 如需覆盖下拉交互，引入 DOM 交互测试工具后补用例并加入 `coverage.include` |
 | `scripts/**` 运维与数据回填脚本 | 一次性数据操作，非运行时交付路径 | 若长期复用再补 `scripts/**/*.spec.ts` |
 | `hongyu-web`（独立仓库，47 个 `src/lib` 模块） | 本轮范围仅 `hongyu-admin`；该仓库未装 Vitest、无 `test` 脚本，不计入本仓库覆盖率矩阵 | 见 `AGENTS.md` §7：后续用 Vitest `unit-node`/`unit-client` 车道接入，优先 `article-toc.ts`、`hero-background-fit.ts`、`stats-bar-layout.ts`、`storefront-*-api.ts` 等纯逻辑，**不需要 Playwright** |
 | `hongyu-course`（独立仓库，28 个 `src/lib` 模块） | 同上，本轮未纳入 | 见 `AGENTS.md` §7：后续优先 `academy-watch-progress.ts`、`format-lesson-duration.ts`、`format-file-size.ts`、`parse-page.ts`、`academy-progress-api.ts` 等纯逻辑，**不需要 Playwright** |

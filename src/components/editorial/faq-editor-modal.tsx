@@ -493,6 +493,7 @@ export function FaqEditorModal({
             <Form.Item label="所属板块" required>
               <BoardMultiSelect
                 boards={availableBoards}
+                defaultLocale={defaultLocale}
                 lockedBoardKey={boardKey}
                 value={boardKeys}
                 onChange={setBoardKeys}

@@ -137,7 +137,11 @@ export function BoardContentListClient({
   );
   const knownBoardKeys = useMemo(() => boards.map((board) => board.key), [boards]);
   const availableBoards = useMemo<EditorialBoardOption[]>(
-    () => boards.map((board) => ({ key: board.key, title: board.title })),
+    () => boards.map((board) => ({
+      key: board.key,
+      title: board.title,
+      translations: board.translations ?? [],
+    })),
     [boards],
   );
   const initialMountRef = useRef(true);

@@ -903,6 +903,7 @@ export function ContentEditorModal({
                   >
                     <BoardMultiSelect
                       boards={availableBoards}
+                      defaultLocale={defaultLocale}
                       value={boardKeys}
                       onChange={setBoardKeys}
                       disabled={isReadOnly}
