@@ -12,7 +12,7 @@ function mapError(error: unknown) {
     case 'INVALID_KEY':
       return { status: 400, code: 'INVALID_KEY', message: 'Key 只能包含小写英文字母和连字符' };
     case 'SAVE_FAILED':
-      return { status: 500, code: 'SAVE_FAILED', message: '保存看板失败' };
+      return { status: 500, code: 'SAVE_FAILED', message: '保存板块失败' };
     default:
       return null;
   }
@@ -23,7 +23,7 @@ export async function PUT(request: NextRequest) {
   const parsed = upsertEditorialCoverageBoardSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { code: 'VALIDATION_ERROR', message: '请填写 Key 和看板名称', details: parsed.error.flatten() },
+      { code: 'VALIDATION_ERROR', message: '请填写 Key 和板块名称', details: parsed.error.flatten() },
       { status: 400 },
     );
   }

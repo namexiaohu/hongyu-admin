@@ -173,7 +173,7 @@ export const CONTENT_TRANSLATE_PROFILES: Record<ContentTranslateType, ContentTra
     sourceFields: ['name', 'description'],
     plainTextFields: ['name', 'description'],
     serverLabel: 'editorial coverage board',
-    tooltip: '将默认语言已保存的看板名称与说明翻译到当前语言；Key 不会翻译',
+    tooltip: '将默认语言已保存的板块名称与说明翻译到当前语言；Key 不会翻译',
   },
   brandNarrative: {
     sourceFields: ['heroTitle', 'heroSlogan', 'heroLead', 'statsText'],

@@ -256,7 +256,7 @@ Neon 连接串采用 PostgreSQL 兼容连接方式，首期默认使用 Node Run
 - 信息架构：商品 → 订单/询盘 → 促销/物流 → 内容 → 站点配置。
 - 列表页服务端分页；表单字段与 schema / API 命名一致。
 - 富文本：TinyMCE（blog/FAQ/CMS 等）。
-- 内容看板：Editorial `contentModule` 区分 `editorial` / `faq`；与 `cms_pages` 静态页并存。
+- 内容板块：Editorial `contentModule` 区分 `editorial` / `faq`；与 `cms_pages` 静态页并存。
 
 ## 14. 可观测性与错误处理
 

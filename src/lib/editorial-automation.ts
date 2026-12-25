@@ -89,7 +89,7 @@ export type EditorialCoverageBoard = {
   note: string;
   sourceMode: 'code-seeded' | 'admin-managed';
   enabled?: boolean;
-  /** 自定义看板创建时间，用于排序 */
+  /** 自定义板块创建时间，用于排序 */
   createdAt?: string;
 };
 
@@ -151,42 +151,42 @@ export const defaultEditorialAutomationConfig: EditorialAutomationConfig = {
       key: 'blog',
       title: '工程博客',
       contentType: 'content',
-      note: '面向工程选型、应用场景和技术决策的内容看板。',
+      note: '面向工程选型、应用场景和技术决策的内容板块。',
       sourceMode: 'admin-managed',
     },
     {
       key: 'press',
       title: '资讯 / 新闻稿',
       contentType: 'content',
-      note: '公司资讯、产品更新和新闻稿内容看板。',
+      note: '公司资讯、产品更新和新闻稿内容板块。',
       sourceMode: 'admin-managed',
     },
     {
       key: 'faq',
       title: '商城 FAQ',
       contentType: 'content',
-      note: '购买、支付、物流、MOQ、询盘路径等买家 FAQ 看板。',
+      note: '购买、支付、物流、MOQ、询盘路径等买家 FAQ 板块。',
       sourceMode: 'admin-managed',
     },
     {
       key: 'tech-faq',
       title: '技术 FAQ',
       contentType: 'content',
-      note: '尺寸选型、驱动调试、布线、合规与排障类技术问答看板。',
+      note: '尺寸选型、驱动调试、布线、合规与排障类技术问答板块。',
       sourceMode: 'admin-managed',
     },
     {
       key: 'glossary',
       title: '术语词典',
       contentType: 'content',
-      note: '运动控制、驱动、物流和合规相关术语解释看板。',
+      note: '运动控制、驱动、物流和合规相关术语解释板块。',
       sourceMode: 'admin-managed',
     },
     {
       key: 'support',
       title: '支持文章',
       contentType: 'content',
-      note: '帮助中心、物流、支付、售后和运营说明内容看板。',
+      note: '帮助中心、物流、支付、售后和运营说明内容板块。',
       sourceMode: 'admin-managed',
     },
   ],

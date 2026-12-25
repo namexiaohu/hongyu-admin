@@ -149,7 +149,7 @@ components:
       required: true
       schema:
         type: string
-        description: 内容看板 key（如 blog、press、faq）
+        description: 内容板块 key（如 blog、press、faq）
     ProductBoardKeyParam:
       name: boardKey
       in: path
@@ -2319,7 +2319,7 @@ paths:
   /api/front/boards/{boardKey}/faqs:
     get:
       tags: [Content]
-      summary: 按看板获取已发布 FAQ 列表
+      summary: 按内容板块获取已发布 FAQ 列表
       parameters:
         - $ref: '#/components/parameters/BoardKeyParam'
         - $ref: '#/components/parameters/LocaleHeader'
@@ -2334,7 +2334,7 @@ paths:
   /api/front/boards/{boardKey}/blogs:
     get:
       tags: [Content]
-      summary: 按看板获取已发布博客列表
+      summary: 按内容板块获取已发布博客列表
       parameters:
         - $ref: '#/components/parameters/BoardKeyParam'
         - $ref: '#/components/parameters/LocaleHeader'
@@ -2349,9 +2349,9 @@ paths:
   /api/front/boards/{boardKey}/content:
     get:
       tags: [Content]
-      summary: 按内容看板获取已发布内容列表
+      summary: 按内容板块获取已发布内容列表
       description: |
-        统一的内容看板列表接口。通过 `module` 区分博客（editorial）与 FAQ（faq）。
+        统一的内容板块列表接口。通过 `module` 区分博客（editorial）与 FAQ（faq）。
         与 `/boards/{boardKey}/blogs`、`/boards/{boardKey}/faqs` 数据来源一致，返回结构统一为 `ContentListResponse`。
       parameters:
         - $ref: '#/components/parameters/BoardKeyParam'
@@ -2360,7 +2360,7 @@ paths:
         - $ref: '#/components/parameters/LocaleQueryParam'
       responses:
         '200':
-          description: 看板内容列表
+          description: 板块内容列表
           content:
             application/json:
               schema:

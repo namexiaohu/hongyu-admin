@@ -17,10 +17,10 @@ export type AdminEditorialCoverageBoardDetail = {
   translations: AdminEditorialCoverageBoardTranslation[];
 };
 
-/** 首页资讯置顶看板（系统内置，列表固定第一） */
+/** 首页资讯置顶板块（系统内置，列表固定第一） */
 export const HOME_TOP_BOARD_KEY = 'home-top';
 
-/** 系统内置看板的固定顺序（与 defaultEditorialAutomationConfig.coverageBoards 一致） */
+/** 系统内置板块的固定顺序（与 defaultEditorialAutomationConfig.coverageBoards 一致） */
 export const SYSTEM_BOARD_KEY_ORDER = defaultEditorialAutomationConfig.coverageBoards.map((board) => board.key);
 
 const systemBoardOrder = new Map(SYSTEM_BOARD_KEY_ORDER.map((key, index) => [key, index]));

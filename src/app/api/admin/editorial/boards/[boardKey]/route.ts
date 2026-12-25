@@ -12,9 +12,9 @@ function mapError(error: unknown) {
   if (!(error instanceof Error)) return null;
   switch (error.message) {
     case 'SYSTEM_BOARD':
-      return { status: 409, code: 'SYSTEM_BOARD', message: '系统默认看板不可删除' };
+      return { status: 409, code: 'SYSTEM_BOARD', message: '系统默认板块不可删除' };
     case 'BOARD_HAS_CONTENT':
-      return { status: 409, code: 'BOARD_HAS_CONTENT', message: '该看板下已有内容，无法删除' };
+      return { status: 409, code: 'BOARD_HAS_CONTENT', message: '该板块下已有内容，无法删除' };
     default:
       return null;
   }
@@ -24,7 +24,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ boardKey: 
   const { boardKey } = await params;
   const item = await getEditorialCoverageBoardDetail(boardKey);
   if (!item) {
-    return NextResponse.json({ code: 'NOT_FOUND', message: '看板不存在' }, { status: 404 });
+    return NextResponse.json({ code: 'NOT_FOUND', message: '板块不存在' }, { status: 404 });
   }
   return NextResponse.json({ item });
 }
@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const item = await setEditorialCoverageBoardEnabled(boardKey, parsed.data.enabled);
   if (!item) {
-    return NextResponse.json({ code: 'NOT_FOUND', message: '看板不存在' }, { status: 404 });
+    return NextResponse.json({ code: 'NOT_FOUND', message: '板块不存在' }, { status: 404 });
   }
 
   const dashboard = await getAdminEditorialDashboard();
@@ -52,7 +52,7 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ boardKe
   try {
     const deleted = await deleteEditorialCoverageBoard(boardKey);
     if (!deleted) {
-      return NextResponse.json({ code: 'NOT_FOUND', message: '看板不存在' }, { status: 404 });
+      return NextResponse.json({ code: 'NOT_FOUND', message: '板块不存在' }, { status: 404 });
     }
     const dashboard = await getAdminEditorialDashboard();
     return NextResponse.json({ dashboard });

@@ -47,7 +47,7 @@ export const adminNavItems: AdminNavItem[] = [
     key: 'content-management',
     title: '内容管理',
     children: [
-      { key: '/admin/editorial/boards', title: '内容看板', href: '/admin/editorial/boards' },
+      { key: '/admin/editorial/boards', title: '内容板块', href: '/admin/editorial/boards' },
       { key: '/admin/editorial', title: '资讯管理', href: '/admin/editorial' },
       { key: '/admin/other-content', title: '其他内容', href: '/admin/other-content' },
     ],

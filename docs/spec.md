@@ -75,7 +75,7 @@
 - 管理询盘/报价、客户账户、站内消息。
 - 管理优惠券与发放批次。
 - 管理物流方式、国家运费、汇率与站点设置。
-- 管理 FAQ/博客/Editorial 看板、CMS 页面与 UI 文案。
+- 管理 FAQ/博客/Editorial 板块、CMS 页面与 UI 文案。
 - 管理站点语言市场（`site_languages`）。
 
 ### 4.4 超级管理员（Super Admin）
@@ -252,7 +252,7 @@
 
 | 模块 | 路径 | 能力 |
 |------|------|------|
-| Editorial 看板 | `/admin/editorial/boards` | 看板配置与 automation |
+| 内容板块 | `/admin/editorial/boards` | 板块配置与 automation |
 | 博客 | `/admin/editorial` | `contentModule=editorial` |
 | FAQ | `/admin/faq` | `contentModule=faq` |
 | CMS | `/admin/content` | `cms_pages`、`content_blocks` |

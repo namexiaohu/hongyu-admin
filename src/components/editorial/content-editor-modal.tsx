@@ -4,7 +4,7 @@ import { Button, Checkbox, Col, Empty, Form, Input, Modal, Row, Space, Tabs, Tag
 import type { FormInstance } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import Link from 'next/link';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 
 import { ContentTranslateButton } from '@/components/admin/content-translate-button';
 import { ContentEditorLocaleTab } from '@/components/admin/content-editor-locale-tab';
@@ -16,6 +16,7 @@ import {
 } from '@/components/shared/cover-option-field';
 import { RichTextEditor } from '@/components/editorial/rich-text-editor';
 import { hasMeaningfulHtmlBody } from '@/lib/editorial-html';
+import { filterEnabledBoardKeys } from '@/lib/editorial-board-selection';
 import {
   OTHER_BOARD_KEY,
   defaultEditorialContentBody,
@@ -199,7 +200,7 @@ function buildEntryPayload(draft: LocaleDraft, locale: string, status: Editorial
     contentType: 'content' as const,
     contentModule: options.contentModule,
     contentId: options.contentId ? options.contentId : undefined,
-    boardKey: isOther ? OTHER_BOARD_KEY : options.boardKey,
+    boardKey: isOther ? OTHER_BOARD_KEY : (options.boardKeys[0] || options.boardKey),
     boardKeys: isOther ? [OTHER_BOARD_KEY] : options.boardKeys,
     coverMode: options.coverMode,
     coverValue: options.coverValue,
@@ -310,6 +311,11 @@ export function ContentEditorModal({
   );
 
   const resolvedBoardKey = hideBoardSelect ? OTHER_BOARD_KEY : boardKey;
+  /** 板块关联编辑仅提供启用板块，已关联到禁用/已删除板块的 key 会被清洗掉 */
+  const enabledBoardKeys = useMemo(
+    () => availableBoards.map((board) => board.key),
+    [availableBoards],
+  );
 
   function loadDraft(locale: string, nextDrafts: Record<string, LocaleDraft>) {
     const draft = nextDrafts[locale] ?? createEmptyDraft();
@@ -337,7 +343,10 @@ export function ContentEditorModal({
     setBoardKeys(
       hideBoardSelect
         ? [OTHER_BOARD_KEY]
-        : (editingEntry?.boardKeys?.length ? editingEntry.boardKeys : [boardKey]),
+        : filterEnabledBoardKeys(
+            editingEntry?.boardKeys?.length ? editingEntry.boardKeys : [boardKey],
+            enabledBoardKeys,
+          ),
     );
     setCover({
       mode: editingEntry?.coverMode ?? '',
@@ -390,7 +399,7 @@ export function ContentEditorModal({
           : { item: null, translations: [] as AdminEditorialContentTranslation[] };
 
         if (payload.item?.boardKeys?.length) {
-          setBoardKeys(payload.item.boardKeys);
+          setBoardKeys(filterEnabledBoardKeys(payload.item.boardKeys, enabledBoardKeys));
         }
         if (payload.item) {
           setCover({
@@ -442,7 +451,7 @@ export function ContentEditorModal({
         setLoadingGroup(false);
       }
     })();
-  }, [open, editingEntry, activeLanguages, defaultLocale, form, hasLanguages, messageApi]);
+  }, [open, editingEntry, activeLanguages, defaultLocale, form, hasLanguages, messageApi, boardKey, hideBoardSelect, enabledBoardKeys]);
 
   function handleLocaleChange(nextLocale: string) {
     const merged = mergeActiveFormIntoDrafts(drafts, activeLocale, form);
@@ -529,6 +538,10 @@ export function ContentEditorModal({
     if ((mode === 'publish' || mode === 'schedule') && isPublished) return;
     if (!hasLanguages) {
       void messageApi.warning('请先在「多语言管理」中添加并启用语言');
+      return;
+    }
+    if (!hideBoardSelect && boardKeys.length === 0) {
+      void messageApi.error('请至少选择一个关联板块');
       return;
     }
 
@@ -652,6 +665,9 @@ export function ContentEditorModal({
       const statusLabel = mode === 'publish' || mode === 'schedule'
         ? (options?.publishedAt && Date.parse(options.publishedAt) > Date.now() ? '定时发布' : '发布')
         : '保存';
+      if (!hideBoardSelect && editingEntry && boardKeys[0] !== editingEntry.boardKey) {
+        void messageApi.info('主板块已调整，列表将同步更新');
+      }
       void messageApi.success(mode === 'save' ? '保存成功' : `${statusLabel}成功`);
       onClose();
     });
@@ -724,19 +740,6 @@ export function ContentEditorModal({
       <Form<LocaleFormValues> form={form} layout="vertical" disabled={isReadOnly} preserve>
         <div style={{ display: sectionTab === 'content' ? 'block' : 'none' }}>
           <Row gutter={[16, 0]}>
-            {hideBoardSelect ? null : (
-              <Col span={24}>
-                <Form.Item label="所属看板" required>
-                  <BoardMultiSelect
-                    boards={availableBoards}
-                    lockedBoardKey={boardKey}
-                    value={boardKeys}
-                    onChange={setBoardKeys}
-                    disabled={isReadOnly}
-                  />
-                </Form.Item>
-              </Col>
-            )}
             <Col span={24}>
               <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]}>
                 <Input />
@@ -890,6 +893,22 @@ export function ContentEditorModal({
 
             <div className="content-editor-shared-section">
               <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
+                {hideBoardSelect ? null : (
+                  <Form.Item
+                    label="关联板块（各语言共用）"
+                    layout="vertical"
+                    required
+                    style={{ marginBottom: 0 }}
+                    extra="仅显示已启用的板块；可多选，选中的第一个板块作为主板块。"
+                  >
+                    <BoardMultiSelect
+                      boards={availableBoards}
+                      value={boardKeys}
+                      onChange={setBoardKeys}
+                      disabled={isReadOnly}
+                    />
+                  </Form.Item>
+                )}
                 <Form.Item label="封面图（各语言共用）" layout="vertical" style={{ marginBottom: 0 }}>
                   <CoverOptionField
                     value={cover}

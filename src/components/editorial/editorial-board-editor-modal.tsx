@@ -79,7 +79,7 @@ function mergeActiveFormIntoDrafts(
 
 function validateDraft(locale: string, draft: LocaleDraft) {
   if (!draft.name.trim()) {
-    return { ok: false as const, locale, message: '请输入看板名称' };
+    return { ok: false as const, locale, message: '请输入板块名称' };
   }
   return { ok: true as const };
 }
@@ -303,7 +303,7 @@ export function EditorialBoardEditorModal({
       {contextHolder}
       <Modal
         open={open}
-        title={isEditing ? '编辑看板' : '新增看板'}
+        title={isEditing ? '编辑板块' : '新增板块'}
         onCancel={onClose}
         footer={null}
         width={760}
@@ -324,7 +324,7 @@ export function EditorialBoardEditorModal({
           <Space orientation="vertical" size="large" style={{ width: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button type="primary" loading={isPending} onClick={() => persistAllLocales()}>
-                {isEditing ? '保存' : '保存看板'}
+                {isEditing ? '保存' : '保存板块'}
               </Button>
             </div>
             <div className="content-editor-shared-section">
@@ -373,9 +373,9 @@ export function EditorialBoardEditorModal({
                     />
                   </div>
                   <Form.Item
-                    label="看板名称"
+                    label="板块名称"
                     name="name"
-                    rules={[{ required: true, message: '请输入看板名称' }]}
+                    rules={[{ required: true, message: '请输入板块名称' }]}
                   >
                     <Input />
                   </Form.Item>

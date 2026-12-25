@@ -1,13 +1,5 @@
-import { NextResponse } from 'next/server';
-
-import { getSwaggerSpec } from '@/lib/swagger';
+import { createOpenApiHandler } from '@/server/http/handlers';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  return NextResponse.json(getSwaggerSpec(), {
-    headers: {
-      'Cache-Control': 'no-store',
-    },
-  });
-}
+export const GET = createOpenApiHandler();

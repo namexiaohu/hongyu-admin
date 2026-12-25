@@ -105,7 +105,7 @@ async function loadBoardRows() {
   return db.select().from(editorialCoverageBoards);
 }
 
-/** 一次性取出所有看板的多语言名称，供后台列表展示（避免 N+1 查询）。 */
+/** 一次性取出所有板块的多语言名称，供后台列表展示（避免 N+1 查询）。 */
 export async function loadAllCoverageBoardTranslations() {
   const rows = await db
     .select({

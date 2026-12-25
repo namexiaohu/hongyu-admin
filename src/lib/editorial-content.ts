@@ -33,7 +33,7 @@ export function filterCoverageByModule<T extends { key: string }>(
   return boards.filter((board) => resolveContentModuleByBoard(board.key) === contentModule);
 }
 
-/** 选中看板若禁用或不存在，回退到第一个启用看板。 */
+/** 选中板块若禁用或不存在，回退到第一个启用板块。 */
 export function resolveEnabledBoardKey<T extends { key: string; enabled?: boolean }>(
   boards: T[],
   preferredBoardKey?: string | null,

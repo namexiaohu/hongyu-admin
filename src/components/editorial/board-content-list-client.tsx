@@ -257,7 +257,7 @@ export function BoardContentListClient({
   const summaryStats = useMemo(() => [
     { label: '内容总量', value: summary.documents },
     { label: '已发布', value: summary.published },
-    { label: hasBoards ? '当前页' : '看板', value: hasBoards ? summary.currentPageCount : 0 },
+    { label: hasBoards ? '当前页' : '板块', value: hasBoards ? summary.currentPageCount : 0 },
   ], [hasBoards, summary]);
 
   function applyQueryChange(patch: Partial<AdminListQuery>) {
@@ -280,7 +280,7 @@ export function BoardContentListClient({
 
   function openContentModal(entry?: AdminEditorialContentListItem) {
     if (!entry && !hasBoards) {
-      void messageApi.warning('请先在「看板管理」中创建看板，再新建内容');
+      void messageApi.warning('请先在「内容板块」中创建板块，再新建内容');
       return;
     }
     if (!entry && !activeLanguages.length) {
@@ -427,7 +427,7 @@ export function BoardContentListClient({
           style={{ maxWidth: 360 }}
         />
         {isUnassigned ? (
-          <Typography.Text type="secondary">以下内容所属看板已不存在，可继续编辑或删除。</Typography.Text>
+          <Typography.Text type="secondary">以下内容所属板块已不存在，可继续编辑或删除。</Typography.Text>
         ) : null}
         <Table
           rowKey="id"
@@ -447,7 +447,7 @@ export function BoardContentListClient({
               render: renderTitleCell,
             },
             {
-              title: '原看板 Key',
+              title: '原板块 Key',
               dataIndex: 'boardKey',
               width: 120,
               onHeaderCell: adminTableNowrapHeader,
@@ -458,7 +458,7 @@ export function BoardContentListClient({
             buildAdminListRowIndexColumn(listState.page, listState.pageSize),
             ...contentColumns,
           ]}
-          locale={{ emptyText: isUnassigned ? '暂无未归属内容' : '该看板下暂无内容' }}
+          locale={{ emptyText: isUnassigned ? '暂无未归属内容' : '该板块下暂无内容' }}
         />
         <AdminListPagination
           page={listState.page}
@@ -496,10 +496,10 @@ export function BoardContentListClient({
         {!hasBoards ? (
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description="还没有内容看板，创建看板后即可按分类管理内容。"
+            description="还没有内容板块，创建板块后即可按分类管理内容。"
           >
             <Link href="/admin/editorial/boards">
-              <Button type="primary">前往看板管理</Button>
+              <Button type="primary">前往内容板块</Button>
             </Link>
           </Empty>
         ) : (

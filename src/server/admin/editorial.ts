@@ -47,7 +47,7 @@ function sanitizeCoverageBoard(board: EditorialCoverageBoard, index: number): Ed
   const key = normalizeEntityKeyForSave(board.key) ?? `board-${String.fromCharCode(97 + (index % 26))}`;
   return {
     key,
-    title: sanitizeText(board.title) ?? `内容看板 ${index + 1}`,
+    title: sanitizeText(board.title) ?? `内容板块 ${index + 1}`,
     contentType: toContentType(board.contentType),
     note: sanitizeText(board.note) ?? '',
     sourceMode: board.sourceMode === 'admin-managed' ? 'admin-managed' : 'code-seeded',

@@ -490,7 +490,7 @@ export function FaqEditorModal({
       <Form<LocaleFormValues> form={form} layout="vertical" disabled={isReadOnly} preserve>
         <Row gutter={[16, 0]}>
           <Col span={24}>
-            <Form.Item label="所属看板" required>
+            <Form.Item label="所属板块" required>
               <BoardMultiSelect
                 boards={availableBoards}
                 lockedBoardKey={boardKey}

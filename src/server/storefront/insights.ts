@@ -4,7 +4,7 @@ import { and, asc, desc, eq, inArray, ne, notInArray, sql } from 'drizzle-orm';
 
 import { resolveBlogCategorySlug } from '@/lib/blog-categories';
 import { HOME_TOP_BOARD_KEY } from '@/lib/editorial-boards';
-import { type EditorialContentPayload } from '@/lib/editorial-content';
+import { resolvePinnedDisplayBoardKey } from '@/lib/insight-pinned-display';
 import { resolveOssAssetUrl, rewriteHtmlOssAssets } from '@/lib/oss-asset-url';
 import { resolveStorefrontCoverUrl } from '@/lib/cover-presets';
 import { normalizeSlug } from '@/lib/slug';
@@ -145,17 +145,25 @@ async function loadBoardTranslationMap(locale: string) {
     .innerJoin(
       editorialCoverageBoardTranslations,
       eq(editorialCoverageBoardTranslations.boardId, editorialCoverageBoards.id),
-    )
-    .where(inArray(editorialCoverageBoards.boardKey, [...BOARD_NAME_KEYS]));
+    );
+
+  const grouped = new Map<string, BoardTranslationRow[]>();
+  for (const row of rows) {
+    const bucket = grouped.get(row.boardKey) ?? [];
+    bucket.push({ locale: row.locale, name: row.name, description: row.description });
+    grouped.set(row.boardKey, bucket);
+  }
 
   const map = new Map<string, BoardTranslation>();
-  for (const boardKey of BOARD_NAME_KEYS) {
-    const translations = rows.filter((row) => row.boardKey === boardKey);
+  for (const [boardKey, translations] of grouped) {
     const picked = pickBoardTranslation(translations, locale);
     map.set(boardKey, {
       name: picked.name || boardKey,
       description: picked.description,
     });
+  }
+  for (const boardKey of BOARD_NAME_KEYS) {
+    if (!map.has(boardKey)) map.set(boardKey, { name: boardKey, description: '' });
   }
   return map;
 }
@@ -193,6 +201,39 @@ function publishedTime(content: ContentRow) {
   return content.publishedAt?.getTime() || content.createdAt?.getTime() || 0;
 }
 
+/**
+ * 为首页置顶资讯挑选展示用的板块：优先排除置顶板块，只有仅关联置顶板块时才回退到它。
+ * 仅改变列表卡片的板块文案，不影响内容详情链接与所属关联数据。
+ */
+async function loadPinnedDisplayBoardKeys(contentIds: string[]) {
+  if (!contentIds.length) return new Map<string, string>();
+
+  const rows = await db
+    .select({
+      contentId: editorialContentBoards.contentId,
+      boardKey: editorialContentBoards.boardKey,
+    })
+    .from(editorialContentBoards)
+    .where(inArray(editorialContentBoards.contentId, contentIds));
+
+  const byContentId = new Map<string, string[]>();
+  for (const row of rows) {
+    const bucket = byContentId.get(row.contentId) ?? [];
+    bucket.push(row.boardKey);
+    byContentId.set(row.contentId, bucket);
+  }
+
+  const resolved = new Map<string, string>();
+  for (const [contentId, boardKeys] of byContentId) {
+    resolved.set(contentId, resolvePinnedDisplayBoardKey(
+      boardKeys,
+      INSIGHT_BOARD_KEYS,
+      PINNED_INSIGHT_BOARD_KEY,
+    ));
+  }
+  return resolved;
+}
+
 async function loadPinnedInsightItems(locale: string, boardNames: Map<string, BoardTranslation>) {
   const rows = await db
     .select({
@@ -209,10 +250,16 @@ async function loadPinnedInsightItems(locale: string, boardNames: Map<string, Bo
       eq(editorialContentBoards.boardKey, PINNED_INSIGHT_BOARD_KEY),
     ));
 
-  const boardName = boardNameFromMap(boardNames, PINNED_INSIGHT_BOARD_KEY);
-  return groupInsightRows(rows, locale)
-    .sort((left, right) => publishedTime(right.content) - publishedTime(left.content))
-    .map(({ content, picked, boardKey }) => mapListItem(content, picked, boardKey, boardName));
+  const grouped = groupInsightRows(rows, locale)
+    .sort((left, right) => publishedTime(right.content) - publishedTime(left.content));
+  const displayBoards = await loadPinnedDisplayBoardKeys(
+    [...new Set(grouped.map(({ content }) => content.id))],
+  );
+
+  return grouped.map(({ content, picked }) => {
+    const boardKey = displayBoards.get(content.id) ?? PINNED_INSIGHT_BOARD_KEY;
+    return mapListItem(content, picked, boardKey, boardNameFromMap(boardNames, boardKey));
+  });
 }
 
 function groupInsightRows(

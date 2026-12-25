@@ -51,7 +51,7 @@ export function AdminEditorialBoardsClient({
   }, [boards, entries]);
 
   const summaryStats = useMemo(() => [
-    { label: '看板总数', value: summary.boards },
+    { label: '板块总数', value: summary.boards },
     { label: '自定义', value: summary.customBoards },
     { label: '关联内容', value: summary.documents },
   ], [summary]);
@@ -68,11 +68,11 @@ export function AdminEditorialBoardsClient({
 
   function confirmDeleteBoard(board: EditorialCoverageMetric) {
     if (board.count > 0) {
-      void messageApi.warning('该看板下已有内容，无法删除');
+      void messageApi.warning('该板块下已有内容，无法删除');
       return;
     }
     if (!board.custom) {
-      void messageApi.warning('系统默认看板不可删除');
+      void messageApi.warning('系统默认板块不可删除');
       return;
     }
 
@@ -84,12 +84,12 @@ export function AdminEditorialBoardsClient({
         });
         const payload = await response.json().catch(() => null) as { dashboard?: AdminEditorialDashboard; message?: string } | null;
         if (!response.ok) {
-          throw new Error(payload?.message ?? '看板删除失败');
+          throw new Error(payload?.message ?? '板块删除失败');
         }
         if (payload?.dashboard) setDashboard(payload.dashboard);
-        void messageApi.success('看板已删除');
+        void messageApi.success('板块已删除');
       } catch (error) {
-        void messageApi.error(error instanceof Error ? error.message : '看板删除失败');
+        void messageApi.error(error instanceof Error ? error.message : '板块删除失败');
       } finally {
         setPendingBoardKey(null);
       }
@@ -107,12 +107,12 @@ export function AdminEditorialBoardsClient({
         });
         const payload = await response.json().catch(() => null) as { dashboard?: AdminEditorialDashboard; message?: string } | null;
         if (!response.ok) {
-          throw new Error(payload?.message ?? '看板状态更新失败');
+          throw new Error(payload?.message ?? '板块状态更新失败');
         }
         if (payload?.dashboard) setDashboard(payload.dashboard);
-        void messageApi.success(enabled ? '看板已启用' : '看板已停用');
+        void messageApi.success(enabled ? '板块已启用' : '板块已停用');
       } catch (error) {
-        void messageApi.error(error instanceof Error ? error.message : '看板状态更新失败');
+        void messageApi.error(error instanceof Error ? error.message : '板块状态更新失败');
       } finally {
         setPendingBoardKey(null);
       }
@@ -124,7 +124,7 @@ export function AdminEditorialBoardsClient({
       {contextHolder}
       <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap align="center">
         <AdminPageHeaderStats items={summaryStats} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openBoardModal()}>新增看板</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => openBoardModal()}>新增板块</Button>
       </Space>
 
       <Card>
@@ -138,7 +138,7 @@ export function AdminEditorialBoardsClient({
           columns={[
             buildAdminListRowIndexColumn(1, Math.max(boards.length, 1)),
             {
-              title: '看板',
+              title: '板块',
               dataIndex: 'title',
               width: 260,
               onHeaderCell: adminTableNowrapHeader,
@@ -199,13 +199,13 @@ export function AdminEditorialBoardsClient({
                 <AdminEntityRowActions
                   loading={pendingBoardKey === row.key}
                   isActive={row.enabled}
-                  entityName="看板"
+                  entityName="板块"
                   onEdit={() => openBoardModal(row)}
                   onToggleActive={() => toggleBoardEnabled(row, !row.enabled)}
                   onDelete={() => confirmDeleteBoard(row)}
                   showDelete={Boolean(row.custom)}
-                  toggleDisableDescription="停用后内容管理页将不再显示该看板。"
-                  toggleEnableDescription="启用后该看板将恢复在内容管理页展示。"
+                  toggleDisableDescription="停用后内容管理页将不再显示该板块。"
+                  toggleEnableDescription="启用后该板块将恢复在内容管理页展示。"
                 />
               ),
             }),

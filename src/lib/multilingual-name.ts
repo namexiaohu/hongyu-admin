@@ -38,7 +38,7 @@ export function localeFamily(locale: string) {
 
 export function getLocaleBadge(locale: string) {
   const family = localeFamily(locale);
-  if (family === 'zh') return '中';
+  if (family === 'zh') return 'ZH';
   if (family === 'en') return 'EN';
   return locale.trim().toUpperCase().split('-')[0] || family.toUpperCase();
 }
@@ -102,8 +102,9 @@ export function resolveMultilingualNameEntries(
 
 /**
  * 紧凑型多语言标签：主名称 + 括号内副语言名称，如「Case Review (病例回顾)」。
- * 主名称已承载默认语言，因此括号内只放其余语言；若没有任何副语言翻译，
- * 则回退显示 key（如「首页置顶 (home-top)」），便于后台识别。
+ * 主名称优先取默认语言的翻译名，保证所有板块标签同构（如置顶板块显示「Top (置顶)」，
+ * 而不是「首页置顶 (home-top)」）；没有默认语言翻译时才用传入的主名称。
+ * 若没有任何副语言翻译，则回退显示 key，便于后台识别。
  */
 export function formatMultilingualNameTag(
   primaryName: string,
@@ -112,7 +113,8 @@ export function formatMultilingualNameTag(
   fallbackKey: string,
 ): string {
   const entries = resolveMultilingualNameEntries(translations, defaultLocale);
-  const primary = primaryName.trim() || entries[0]?.name || fallbackKey;
+  const defaultName = entries.find((entry) => entry.isDefault)?.name;
+  const primary = defaultName || primaryName.trim() || entries[0]?.name || fallbackKey;
   const secondary: string[] = [];
   for (const entry of entries) {
     if (entry.name === primary || secondary.includes(entry.name)) continue;
